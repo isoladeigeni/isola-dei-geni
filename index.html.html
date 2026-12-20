@@ -1,0 +1,3094 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>L'isola dei geni - Giochi di 2ª Elementare</title>
+  <meta name="robots" content="noindex, nofollow" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="L'isola dei geni" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <!-- Font rotondi e leggibili per bambini -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800;900&family=Quicksand:wght@600;700&display=swap" rel="stylesheet" />
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    :root {
+      --isola-scuro: #1b4332;
+      --isola-verde: #2d6a4f;
+      --isola-chiaro: #52b788;
+      --prato: #95d5b2;
+      --legno: #7f4f24;
+      --legno-chiaro: #b08968;
+      --oro: #f4c430;
+      --fungo: #e63946;
+      --crema: #fffdf5;
+    }
+
+    .border-3 {
+      border-width: 3px;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    body {
+      font-family: 'Nunito', 'Quicksand', sans-serif;
+      margin: 0;
+      padding: 0;
+      min-height: 100vh;
+      background: linear-gradient(180deg, #8ecae6 0%, #c7f9cc 35%, #74c69d 75%, #40916c 100%);
+      background-attachment: fixed;
+      color: #1b4332;
+      overflow-x: hidden;
+    }
+
+    /* Lucciole animate di sfondo */
+    .fireflies {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+      z-index: 0;
+    }
+
+    .firefly {
+      position: absolute;
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: radial-gradient(circle, #fff9c4 0%, #f4c430 55%, rgba(244, 196, 48, 0) 100%);
+      box-shadow: 0 0 12px 4px rgba(244, 196, 48, 0.7);
+      animation: floatFirefly 8s ease-in-out infinite;
+      opacity: 0.8;
+    }
+
+    @keyframes floatFirefly {
+      0%, 100% { transform: translate(0, 0) scale(0.8); opacity: 0.3; }
+      25% { transform: translate(18px, -24px) scale(1.2); opacity: 0.95; }
+      50% { transform: translate(-14px, -40px) scale(0.9); opacity: 0.6; }
+      75% { transform: translate(22px, -12px) scale(1.1); opacity: 1; }
+    }
+
+    /* Card stile legno/fiabesco */
+    .wood-card {
+      background: linear-gradient(180deg, #fffdf7 0%, #fef6e4 100%);
+      border: 4px solid #b08968;
+      box-shadow: 0 10px 0 #7f4f24, 0 18px 30px rgba(27, 67, 50, 0.22);
+    }
+
+    /* Bottoni 3D tattili */
+    .btn-3d {
+      transition: transform 0.12s ease, box-shadow 0.12s ease, filter 0.12s ease;
+    }
+    .btn-3d:active:not(:disabled) {
+      transform: translateY(4px);
+    }
+
+    .btn-green {
+      background: linear-gradient(180deg, #52b788 0%, #2d6a4f 100%);
+      color: #fff;
+      border: 3px solid #d8f3dc;
+      box-shadow: 0 6px 0 #1b4332, 0 10px 18px rgba(27, 67, 50, 0.25);
+    }
+    .btn-green:active:not(:disabled) {
+      box-shadow: 0 2px 0 #1b4332;
+    }
+
+    .btn-gold {
+      background: linear-gradient(180deg, #ffd166 0%, #f4a261 100%);
+      color: #4a2c0a;
+      border: 3px solid #fff5cc;
+      box-shadow: 0 6px 0 #b5651d, 0 10px 18px rgba(127, 79, 36, 0.28);
+    }
+    .btn-gold:active:not(:disabled) {
+      box-shadow: 0 2px 0 #b5651d;
+    }
+
+    .btn-option {
+      background: linear-gradient(180deg, #ffffff 0%, #f7f9f2 100%);
+      border: 3px solid #74c69d;
+      box-shadow: 0 6px 0 #40916c, 0 8px 16px rgba(27, 67, 50, 0.12);
+      color: #1b4332;
+    }
+    .btn-option:hover:not(:disabled) {
+      background: linear-gradient(180deg, #fffdf0 0%, #eefce9 100%);
+      transform: translateY(-2px);
+    }
+    .btn-option:active:not(:disabled) {
+      box-shadow: 0 2px 0 #40916c;
+      transform: translateY(4px);
+    }
+
+    .btn-option.correct {
+      background: linear-gradient(180deg, #70e000 0%, #38b000 100%) !important;
+      color: #ffffff !important;
+      border-color: #ccff33 !important;
+      box-shadow: 0 6px 0 #007200 !important;
+      animation: popSuccess 0.45s ease;
+    }
+
+    .btn-option.wrong {
+      background: linear-gradient(180deg, #ffccd5 0%, #ff8fa3 100%) !important;
+      color: #590d22 !important;
+      border-color: #ff4d6d !important;
+      box-shadow: 0 6px 0 #c9184a !important;
+      animation: shakeWrong 0.4s ease;
+    }
+
+    @keyframes shakeWrong {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-8px); }
+      40% { transform: translateX(8px); }
+      60% { transform: translateX(-6px); }
+      80% { transform: translateX(6px); }
+    }
+
+    @keyframes popSuccess {
+      0% { transform: scale(1); }
+      45% { transform: scale(1.07); }
+      100% { transform: scale(1); }
+    }
+
+    @keyframes floatSlow {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-6px); }
+    }
+
+    .animate-float {
+      animation: floatSlow 3.2s ease-in-out infinite;
+    }
+
+    /* Nodi del sentiero nella mappa */
+    .level-node {
+      position: relative;
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+    .level-node.unlocked:hover {
+      transform: translateY(-5px) scale(1.02);
+    }
+    .level-node.locked {
+      filter: grayscale(0.45);
+      opacity: 0.85;
+    }
+
+    /* Canvas coriandoli */
+    #confetti-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 60;
+    }
+
+    /* Pentagramma rigorosamente dritto a 5 linee e 4 spazi */
+    .staff-container {
+      width: 100%;
+      max-width: 340px;
+      margin: 0 auto;
+      background: #fffef7;
+      border: 3px solid #d4a373;
+      border-radius: 18px;
+      padding: 12px 16px;
+      box-shadow: inset 0 2px 6px rgba(127, 79, 36, 0.12);
+    }
+
+    /* Animazione petali fiore - Indovina la Parola */
+    .flower-petal {
+      transition: transform 0.55s ease, opacity 0.55s ease;
+      transform-origin: 100px 95px;
+    }
+    .flower-petal.dropped {
+      opacity: 0;
+      transform: translateY(42px) scale(0.55) rotate(28deg);
+    }
+
+    /* Barrette xilofono */
+    .xylo-bar {
+      transition: transform 0.08s ease, filter 0.08s ease, box-shadow 0.08s ease;
+      touch-action: manipulation;
+    }
+    .xylo-bar.active,
+    .xylo-bar:active {
+      transform: scale(0.96) translateY(3px);
+      filter: brightness(1.18);
+      box-shadow: 0 2px 0 rgba(0, 0, 0, 0.25) !important;
+    }
+
+    /* Lavagna magica */
+    #drawing-canvas {
+      touch-action: none;
+      background: #ffffff;
+      cursor: crosshair;
+    }
+
+    @keyframes popWin {
+      0% { transform: scale(0.92); }
+      60% { transform: scale(1.06); }
+      100% { transform: scale(1); }
+    }
+    .animate-pop {
+      animation: popWin 0.35s ease;
+    }
+  </style>
+</head>
+<body class="relative">
+  <!-- Lucciole di sfondo -->
+  <div class="fireflies" id="fireflies-layer"></div>
+
+  <!-- Canvas coriandoli per festeggiamenti -->
+  <canvas id="confetti-canvas"></canvas>
+
+  <!-- Contenitore principale -->
+  <div class="relative z-10 max-w-4xl mx-auto px-3 sm:px-5 py-4 sm:py-6 flex flex-col min-h-screen">
+
+    <!-- BARRA SUPERIORE -->
+    <header class="wood-card rounded-3xl px-4 py-3 mb-5 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3 cursor-pointer" onclick="showScreen('map')">
+        <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-emerald-400 to-green-700 flex items-center justify-center text-2xl shadow-md border-2 border-amber-200">
+          🌳
+        </div>
+        <div>
+          <h1 class="text-xl sm:text-2xl font-black text-emerald-900 leading-tight">L’isola dei geni</h1>
+          <p class="text-xs sm:text-sm font-bold text-amber-800">Avventure di 2ª Elementare</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2 sm:gap-3">
+        <!-- Totale stelle (25 livelli * 3 stelle = 75) -->
+        <div class="flex items-center gap-1.5 bg-amber-100 border-2 border-amber-400 px-3 py-1.5 rounded-2xl shadow-sm">
+          <span class="text-xl">⭐</span>
+          <span id="total-stars" class="font-black text-lg text-amber-900">0/75</span>
+        </div>
+
+        <!-- Tasto Audio ON/OFF -->
+        <button id="audio-toggle" onclick="toggleAudio()" class="btn-3d bg-sky-100 hover:bg-sky-200 border-2 border-sky-400 text-sky-900 rounded-2xl px-3 py-2 font-extrabold text-sm sm:text-base flex items-center gap-1 shadow-sm" title="Attiva o disattiva i suoni">
+          <span id="audio-icon">🔊</span>
+          <span class="hidden sm:inline" id="audio-label">Suoni ON</span>
+        </button>
+
+        <!-- Pulsante discreto Area Genitori / Reset -->
+        <button onclick="openResetModal()" class="btn-3d bg-stone-100 hover:bg-stone-200 border-2 border-stone-300 text-stone-700 rounded-2xl px-3 py-2 font-bold text-xs sm:text-sm shadow-sm" title="Area Genitori: Ricomincia da zero">
+          🔄 <span class="hidden md:inline">Ricomincia</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- ========================================================= -->
+    <!-- SCHERMATA 1: MAPPA PRINCIPALE (5 MATERIE SEMPRE APERTE)   -->
+    <!-- ========================================================= -->
+    <main id="screen-map" class="flex-1 flex flex-col gap-5">
+      <!-- Messaggio di benvenuto -->
+      <section class="bg-white/85 backdrop-blur-sm border-3 border-emerald-300 rounded-3xl p-4 sm:p-5 text-center shadow-lg">
+        <p class="text-lg sm:text-xl font-extrabold text-emerald-900">
+          Ciao piccolo esploratore! 🧚‍♂️✨
+        </p>
+        <p class="text-sm sm:text-base font-bold text-emerald-800/90 mt-1">
+          Scegli una delle 5 radure su L’isola dei geni! Ogni materia ha 5 livelli: completali tutti per vincere il Tesoro della Materia!
+        </p>
+      </section>
+
+      <!-- Sentiero sinuoso delle 5 materie -->
+      <section class="relative bg-gradient-to-b from-emerald-800/20 via-emerald-700/15 to-amber-900/15 rounded-[2rem] p-4 sm:p-8 border-4 border-white/60 shadow-inner">
+      <!-- Sentiero sinuoso delle 5 materie + 5 Giochi Bonus Ponte -->
+      <section class="relative bg-gradient-to-b from-emerald-800/20 via-emerald-700/15 to-amber-900/15 rounded-[2rem] p-4 sm:p-8 border-4 border-white/60 shadow-inner">
+        <!-- Decorazioni dell'isola -->
+        <div class="hidden sm:block absolute top-4 right-8 text-4xl animate-float">🦋</div>
+        <div class="hidden sm:block absolute top-44 left-10 text-4xl">🌴</div>
+        <div class="hidden sm:block absolute bottom-24 right-12 text-4xl animate-float">🦉</div>
+        <div class="hidden sm:block absolute bottom-8 left-12 text-4xl">🏝️</div>
+
+        <!-- Lista dei 5 nodi materia (sempre accessibili) e 5 giochi bonus ponte -->
+        <div id="subjects-grid" class="relative z-10 flex flex-col items-center gap-1">
+          <!-- Generato dinamicamente da JS -->
+        </div>
+      </section>
+
+      <!-- Bacheca: I miei tesori dell'isola -->
+      <section class="wood-card rounded-3xl p-4 sm:p-5">
+        <div class="flex items-center justify-between mb-3">
+          <h2 class="text-lg sm:text-xl font-black text-amber-900 flex items-center gap-2">
+            <span>🎒</span> I Tesori delle Materie
+          </h2>
+          <span id="badges-count" class="text-sm font-extrabold bg-amber-200 text-amber-900 px-3 py-1 rounded-full">0 / 5</span>
+        </div>
+        <div id="treasures-board" class="grid grid-cols-2 sm:grid-cols-5 gap-3">
+          <!-- Generato dinamicamente da JS -->
+        </div>
+      </section>
+    </main>
+
+    <!-- ========================================================= -->
+    <!-- SCHERMATA 2: SOTTO-MAPPA DELLA MATERIA (5 LIVELLI)        -->
+    <!-- ========================================================= -->
+    <main id="screen-subject" class="hidden flex-1 flex flex-col gap-5">
+      <div class="bg-white/90 border-3 border-emerald-400 rounded-3xl p-4 shadow-md flex flex-wrap items-center justify-between gap-3">
+        <button onclick="showScreen('map')" class="btn-3d bg-amber-100 hover:bg-amber-200 border-2 border-amber-400 text-amber-900 rounded-2xl px-4 py-2 font-extrabold text-sm sm:text-base flex items-center gap-1.5">
+          ⬅️ <span>Torna all’Isola</span>
+        </button>
+
+        <div class="flex items-center gap-3 flex-1 justify-center sm:justify-start">
+          <div id="subject-header-icon" class="w-12 h-12 rounded-2xl flex items-center justify-center text-3xl text-white shadow-md border-2 border-white"></div>
+          <div>
+            <h2 id="subject-header-title" class="text-xl sm:text-2xl font-black text-emerald-950 leading-tight"></h2>
+            <p id="subject-header-subtitle" class="text-xs sm:text-sm font-bold text-emerald-800"></p>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-2">
+          <span id="subject-header-progress" class="bg-emerald-100 border-2 border-emerald-300 text-emerald-900 px-3 py-1.5 rounded-2xl font-black text-sm"></span>
+          <span id="subject-header-stars" class="bg-amber-100 border-2 border-amber-400 text-amber-900 px-3 py-1.5 rounded-2xl font-black text-sm"></span>
+        </div>
+      </div>
+
+      <!-- Griglia dei 5 livelli della materia -->
+      <section class="relative bg-gradient-to-b from-emerald-800/20 via-emerald-700/15 to-amber-900/15 rounded-[2rem] p-4 sm:p-6 border-4 border-white/60 shadow-inner">
+        <div id="subject-levels-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <!-- Generato dinamicamente da JS -->
+        </div>
+      </section>
+
+      <!-- Anteprima tesoro della materia -->
+      <section id="subject-treasure-banner" class="wood-card rounded-3xl p-4 flex items-center justify-between gap-4">
+        <!-- Generato dinamicamente da JS -->
+      </section>
+    </main>
+
+    <!-- ========================================================= -->
+    <!-- SCHERMATA 3: AREA DI GIOCO DEL LIVELLO                    -->
+    <!-- ========================================================= -->
+    <main id="screen-game" class="hidden flex-1 flex flex-col gap-4">
+      <!-- Barra di avanzamento del livello -->
+      <div class="bg-white/90 border-3 border-emerald-400 rounded-3xl p-3 sm:p-4 shadow-md flex flex-col gap-2">
+        <div class="flex items-center justify-between gap-2">
+          <button onclick="backToCurrentSubject()" class="btn-3d bg-amber-100 hover:bg-amber-200 border-2 border-amber-400 text-amber-900 rounded-2xl px-3 py-1.5 font-extrabold text-sm flex items-center gap-1">
+            ⬅️ <span>Livelli</span>
+          </button>
+          <div class="text-center flex-1">
+            <h2 id="game-level-title" class="text-base sm:text-xl font-black text-emerald-900 leading-tight"></h2>
+          </div>
+          <div class="text-sm sm:text-base font-black text-emerald-800 bg-emerald-100 px-3 py-1 rounded-2xl border-2 border-emerald-300">
+            <span id="game-step-text">1 / 3</span>
+          </div>
+        </div>
+        <!-- Barra progresso visiva -->
+        <div class="w-full h-4 bg-emerald-100 rounded-full overflow-hidden border-2 border-emerald-200">
+          <div id="game-progress-bar" class="h-full bg-gradient-to-r from-amber-400 via-yellow-400 to-emerald-500 transition-all duration-500 rounded-full" style="width: 33%"></div>
+        </div>
+      </div>
+
+      <!-- Carta dell'esercizio -->
+      <div class="wood-card rounded-[2rem] p-5 sm:p-8 flex-1 flex flex-col items-center justify-between gap-6">
+        <div class="w-full flex flex-col items-center text-center gap-4">
+          <!-- Badge materia / consegna -->
+          <div id="question-badge" class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full text-sm font-black bg-emerald-100 text-emerald-900 border-2 border-emerald-300">
+            <!-- Dinamico -->
+          </div>
+
+          <!-- Testo domanda -->
+          <h3 id="question-text" class="text-xl sm:text-2xl md:text-3xl font-black text-emerald-950 leading-snug max-w-2xl">
+            <!-- Dinamico -->
+          </h3>
+
+          <!-- Area stimolo visivo/sonoro -->
+          <div id="question-visual" class="w-full flex flex-col items-center justify-center gap-3 my-1">
+            <!-- Dinamico -->
+          </div>
+        </div>
+
+        <!-- Opzioni di risposta grandi e adatte al touch -->
+        <div id="options-container" class="w-full grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4 max-w-2xl">
+          <!-- Generato dinamicamente -->
+        </div>
+
+        <!-- Area feedback amichevole / suggerimento -->
+        <div id="feedback-box" class="w-full max-w-2xl min-h-[60px] flex items-center justify-center">
+          <p id="feedback-text" class="text-center font-extrabold text-base sm:text-lg px-4 py-2 rounded-2xl transition-all opacity-0"></p>
+        </div>
+      </div>
+    </main>
+
+    <!-- ========================================================= -->
+    <!-- SCHERMATA 4: FINE LIVELLO / PREMIO                        -->
+    <!-- ========================================================= -->
+    <main id="screen-complete" class="hidden flex-1 flex items-center justify-center">
+      <div class="wood-card rounded-[2.2rem] p-6 sm:p-10 max-w-xl w-full text-center flex flex-col items-center gap-5">
+        <div class="text-6xl sm:text-7xl animate-float">🎉</div>
+        <h2 class="text-3xl sm:text-4xl font-black text-emerald-900">Bravissimo!</h2>
+        <p id="complete-subtitle" class="text-lg font-bold text-emerald-800"></p>
+
+        <!-- Stelle ottenute -->
+        <div id="complete-stars" class="flex items-center justify-center gap-3 text-5xl sm:text-6xl my-1">
+          <!-- Dinamico -->
+        </div>
+
+        <!-- Riquadro sblocco livello o Tesoro della Materia -->
+        <div id="complete-reward-box" class="w-full bg-gradient-to-br from-amber-50 to-yellow-100 border-4 border-amber-400 rounded-3xl p-4 sm:p-5 flex flex-col items-center gap-2 shadow-inner">
+          <span id="complete-reward-tag" class="text-xs font-black uppercase tracking-wider text-amber-800 bg-amber-200 px-3 py-1 rounded-full"></span>
+          <div id="complete-badge-icon" class="text-6xl my-1 animate-float"></div>
+          <h3 id="complete-badge-name" class="text-2xl font-black text-amber-900"></h3>
+          <p id="complete-badge-desc" class="text-sm font-bold text-amber-800/90"></p>
+        </div>
+
+        <!-- Pulsanti azione -->
+        <div class="w-full flex flex-col sm:flex-row flex-wrap gap-3 mt-2">
+          <button onclick="backToCurrentSubject()" class="btn-3d btn-option rounded-2xl py-3.5 px-6 font-black text-lg flex-1">
+            ⬅️ Livelli Materia
+          </button>
+          <button id="btn-play-bonus-complete" onclick="openBonusFromComplete()" class="hidden btn-3d bg-gradient-to-b from-amber-300 to-yellow-500 text-amber-950 border-3 border-amber-100 shadow-[0_6px_0_#b45309] rounded-2xl py-3.5 px-6 font-black text-lg flex-1">
+            🎮 Gioca al Bonus!
+          </button>
+          <button id="btn-next-level" onclick="goToNextLevel()" class="btn-3d btn-gold rounded-2xl py-3.5 px-6 font-black text-lg flex-1">
+            Prossimo Livello ➡️
+          </button>
+        </div>
+      </div>
+    </main>
+
+    <!-- ========================================================= -->
+    <!-- SCHERMATA 5: GIOCHI BONUS PONTE (PURO SVAGO)              -->
+    <!-- ========================================================= -->
+    <main id="screen-bonus" class="hidden flex-1 flex flex-col gap-4">
+      <div class="bg-white/90 border-3 border-amber-400 rounded-3xl p-3 sm:p-4 shadow-md flex flex-wrap items-center justify-between gap-3">
+        <button onclick="showScreen('map')" class="btn-3d bg-amber-100 hover:bg-amber-200 border-2 border-amber-400 text-amber-900 rounded-2xl px-4 py-2 font-extrabold text-sm sm:text-base flex items-center gap-1.5">
+          ⬅️ <span>Torna all’Isola</span>
+        </button>
+        <div class="flex items-center gap-2.5 flex-1 justify-center sm:justify-start">
+          <span id="bonus-header-icon" class="text-3xl"></span>
+          <div>
+            <h2 id="bonus-header-title" class="text-lg sm:text-xl font-black text-amber-950 leading-tight"></h2>
+            <p class="text-xs font-bold text-amber-800">Gioco Bonus • Solo svago senza punteggi!</p>
+          </div>
+        </div>
+      </div>
+
+      <div id="bonus-game-container" class="wood-card rounded-[2rem] p-4 sm:p-6 flex-1 flex flex-col items-center justify-center gap-4">
+        <!-- Generato dinamicamente da JS -->
+      </div>
+    </main>
+
+    <footer class="text-center text-xs font-bold text-emerald-950/70 py-4">
+      L’isola dei geni • 5 Materie × 5 Livelli + 5 Giochi Bonus • I progressi si salvano automaticamente su questo dispositivo 🌟
+    </footer>
+  </div>
+
+  <!-- Modale Area Genitori / Reset -->
+  <div id="reset-modal" class="hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="wood-card rounded-3xl p-6 max-w-md w-full text-center flex flex-col gap-4">
+      <div class="text-4xl">🔄</div>
+      <h3 class="text-xl font-black text-emerald-950">Ricominciare da zero?</h3>
+      <p class="text-sm font-bold text-emerald-800">
+        Si cancelleranno tutte le stelle e i tesori salvati su questo dispositivo.
+      </p>
+      <div class="flex gap-3 justify-center mt-1">
+        <button type="button" onclick="closeResetModal()" class="btn-3d btn-option rounded-2xl px-5 py-2.5 font-black text-sm flex-1">
+          Annulla
+        </button>
+        <button type="button" onclick="confirmResetProgress()" class="btn-3d bg-rose-500 text-white border-3 border-rose-200 rounded-2xl px-5 py-2.5 font-black text-sm flex-1">
+          Sì, ricomincia
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast leggero per i giochi bonus bloccati -->
+  <div id="toast-message" class="hidden fixed bottom-6 left-1/2 -translate-x-1/2 z-50 bg-emerald-950/95 text-amber-100 border-2 border-amber-400 px-5 py-3 rounded-2xl font-extrabold text-sm sm:text-base shadow-xl text-center max-w-[90vw]"></div>
+
+  <script>
+    const STORAGE_KEY = 'isola_dei_geni_progress_v1';
+    let soundEnabled = true;
+    let audioCtx = null;
+
+    // Funzione di comodo per generare SVG del pentagramma dritto (5 linee, 4 spazi)
+    function createStaffSVG(notes) {
+      // y linee: 20, 34, 48, 62, 76 (spazi: 27, 41, 55, 69)
+      const notesSVG = notes.map((n) => {
+        const stemDir = n.y <= 48 ? 1 : -1;
+        const stemX = stemDir === 1 ? n.x - 9 : n.x + 9;
+        const stemY2 = stemDir === 1 ? n.y + 34 : n.y - 34;
+        const ledger = n.ledger
+          ? `<line x1="${n.x - 16}" y1="${n.y}" x2="${n.x + 16}" y2="${n.y}" stroke="#4a2c0a" stroke-width="2" />`
+          : '';
+        const label = n.label
+          ? `<text x="${n.x}" y="${stemDir === 1 ? 12 : 93}" text-anchor="middle" font-size="11" font-weight="bold" fill="${n.color || '#2d6a4f'}">${n.label}</text>`
+          : '';
+        return `
+          ${ledger}
+          <ellipse cx="${n.x}" cy="${n.y}" rx="10" ry="7" fill="${n.color || '#2d6a4f'}" transform="rotate(-15 ${n.x} ${n.y})" />
+          <line x1="${stemX}" y1="${n.y}" x2="${stemX}" y2="${stemY2}" stroke="${n.color || '#2d6a4f'}" stroke-width="3" />
+          ${label}
+        `;
+      }).join('');
+
+      return `
+        <div class="staff-container">
+          <svg viewBox="0 0 280 96" class="w-full h-auto" aria-label="Pentagramma musicale a 5 linee e 4 spazi">
+            <!-- Esattamente 5 linee parallele orizzontali -->
+            <line x1="12" y1="20" x2="268" y2="20" stroke="#4a2c0a" stroke-width="2" />
+            <line x1="12" y1="34" x2="268" y2="34" stroke="#4a2c0a" stroke-width="2" />
+            <line x1="12" y1="48" x2="268" y2="48" stroke="#4a2c0a" stroke-width="2" />
+            <line x1="12" y1="62" x2="268" y2="62" stroke="#4a2c0a" stroke-width="2" />
+            <line x1="12" y1="76" x2="268" y2="76" stroke="#4a2c0a" stroke-width="2" />
+            ${notesSVG}
+          </svg>
+        </div>
+      `;
+    }
+
+    const SUBJECTS = [
+      {
+        id: 'italiano',
+        name: 'Italiano',
+        areaTitle: 'Il Sentiero delle Parole',
+        icon: '📖',
+        colorClass: 'from-rose-400 to-red-500',
+        borderClass: 'border-rose-300',
+        treasure: {
+          icon: '🌰',
+          name: 'Ghianda d’Oro',
+          desc: 'Hai completato tutti e 5 i livelli di Italiano!'
+        },
+        levels: [
+          {
+            id: 1,
+            title: 'Vocali, Consonanti e Sillabe',
+            icon: '🔤',
+            questions: [
+              {
+                tag: 'Vocali e Consonanti',
+                text: 'Quale di queste lettere è una VOCALE?',
+                visual: '<div class="text-5xl font-black text-rose-600 tracking-widest">B • M • E • T</div>',
+                options: [
+                  { label: 'E', value: 'correct' },
+                  { label: 'B', value: 'wrong' },
+                  { label: 'M', value: 'wrong' },
+                  { label: 'T', value: 'wrong' }
+                ],
+                hint: 'Le vocali sono solo 5: A, E, I, O, U!'
+              },
+              {
+                tag: 'Divisione in sillabe',
+                text: 'Come si divide in sillabe la parola "FARFALLA"?',
+                visual: '<div class="text-6xl">🦋</div>',
+                options: [
+                  { label: 'FAR - FAL - LA', value: 'correct' },
+                  { label: 'FARFAL - LA', value: 'wrong' },
+                  { label: 'FAR - FA - LLA', value: 'wrong' },
+                  { label: 'F - AR - FAL - LA', value: 'wrong' }
+                ],
+                hint: 'Le doppie (LL) si separano sempre!'
+              },
+              {
+                tag: 'Quante sillabe?',
+                text: 'Quante sillabe ha la parola "ISOLA"?',
+                visual: '<div class="text-6xl">🏝️</div>',
+                options: [
+                  { label: '3 sillabe (I - SO - LA)', value: 'correct' },
+                  { label: '1 sillaba', value: 'wrong' },
+                  { label: '2 sillabe', value: 'wrong' },
+                  { label: '4 sillabe', value: 'wrong' }
+                ],
+                hint: 'Batti le mani: I - SO - LA!'
+              }
+            ]
+          },
+          {
+            id: 2,
+            title: 'Ortografia Magica',
+            icon: '✍️',
+            questions: [
+              {
+                tag: 'Suoni dolci • gn / ni',
+                text: 'Quale parola è scritta nel modo corretto?',
+                visual: '<div class="text-6xl">🌰</div>',
+                options: [
+                  { label: 'CASTAGNA', value: 'correct' },
+                  { label: 'CASTANIA', value: 'wrong' },
+                  { label: 'CASTAGNIA', value: 'wrong' },
+                  { label: 'CASTAIGNA', value: 'wrong' }
+                ],
+                hint: 'Con GN non serve mettere la I!'
+              },
+              {
+                tag: 'Doppie',
+                text: 'Scegli la parola scritta con le doppie giuste:',
+                visual: '<div class="text-6xl">🐱</div>',
+                options: [
+                  { label: 'GATTO', value: 'correct' },
+                  { label: 'GATO', value: 'wrong' },
+                  { label: 'GGATTO', value: 'wrong' },
+                  { label: 'GATOO', value: 'wrong' }
+                ],
+                hint: 'Senti il suono forte della T!'
+              },
+              {
+                tag: 'Suoni C / G e SC',
+                text: 'Quale parola si scrive con SCE?',
+                visual: '<div class="text-6xl">🐟</div>',
+                options: [
+                  { label: 'PESCE', value: 'correct' },
+                  { label: 'PESCIE', value: 'wrong' },
+                  { label: 'PESKE', value: 'wrong' },
+                  { label: 'PESCEI', value: 'wrong' }
+                ],
+                hint: 'Davanti alla E, il suono SC non vuole la I!'
+              },
+              {
+                tag: 'Suono GLI',
+                text: 'Come si scrive correttamente questo elemento dell’isola?',
+                visual: '<div class="text-6xl">🍃</div>',
+                options: [
+                  { label: 'FOGLIA', value: 'correct' },
+                  { label: 'FOLIA', value: 'wrong' },
+                  { label: 'FOGLA', value: 'wrong' },
+                  { label: 'FOLGIA', value: 'wrong' }
+                ],
+                hint: 'Ricorda il gruppo GLI di foglia, coniglio, famiglia!'
+              }
+            ]
+          },
+          {
+            id: 3,
+            title: 'Nomi e Articoli',
+            icon: '🏷️',
+            questions: [
+              {
+                tag: 'Nome proprio',
+                text: 'Quale tra questi è un NOME PROPRIO di città?',
+                visual: '<div class="text-5xl">🏙️</div>',
+                options: [
+                  { label: 'Roma', value: 'correct' },
+                  { label: 'albero', value: 'wrong' },
+                  { label: 'fiume', value: 'wrong' },
+                  { label: 'fiore', value: 'wrong' }
+                ],
+                hint: 'I nomi propri iniziano sempre con la lettera MAIUSCOLA!'
+              },
+              {
+                tag: 'Articoli determinativi',
+                text: 'Quale articolo va davanti alla parola "SCOIATTOLO"?',
+                visual: '<div class="text-6xl">🐿️</div>',
+                options: [
+                  { label: 'LO scoiattolo', value: 'correct' },
+                  { label: 'IL scoiattolo', value: 'wrong' },
+                  { label: 'LA scoiattolo', value: 'wrong' },
+                  { label: 'LE scoiattolo', value: 'wrong' }
+                ],
+                hint: 'Davanti a S + consonante si usa LO!'
+              },
+              {
+                tag: 'Nome comune di animale',
+                text: 'Quale tra questi è un nome comune di animale?',
+                visual: '<div class="text-5xl flex gap-4"><span>🦉</span><span>🪨</span><span>🌲</span></div>',
+                options: [
+                  { label: 'gufo', value: 'correct' },
+                  { label: 'pietra', value: 'wrong' },
+                  { label: 'pino', value: 'wrong' },
+                  { label: 'sentiero', value: 'wrong' }
+                ],
+                hint: 'Cerca l’unico che sa volare e fare "huu huu"!'
+              }
+            ]
+          },
+          {
+            id: 4,
+            title: 'Azioni e Qualità',
+            icon: '🏃',
+            questions: [
+              {
+                tag: 'Trova l’azione (Verbo)',
+                text: 'Quale parola indica un’azione (cosa fa qualcuno)?',
+                visual: '<div class="text-5xl">🐇</div>',
+                options: [
+                  { label: 'SALTARE', value: 'correct' },
+                  { label: 'CONIGLIO', value: 'wrong' },
+                  { label: 'CAROTA', value: 'wrong' },
+                  { label: 'MORBIDO', value: 'wrong' }
+                ],
+                hint: 'Il verbo risponde alla domanda: "Che cosa fa?"'
+              },
+              {
+                tag: 'Trova la qualità (Aggettivo)',
+                text: 'Quale parola descrive una qualità di un fiore?',
+                visual: '<div class="text-6xl">🌸</div>',
+                options: [
+                  { label: 'PROFUMATO', value: 'correct' },
+                  { label: 'CRESCERE', value: 'wrong' },
+                  { label: 'PRATO', value: 'wrong' },
+                  { label: 'PIOVERE', value: 'wrong' }
+                ],
+                hint: 'L’aggettivo risponde alla domanda: "Com’è?"'
+              },
+              {
+                tag: 'Contrari',
+                text: 'Qual è il contrario della qualità "ALTO"?',
+                visual: '<div class="text-5xl flex items-center gap-3"><span>🌲</span><span>↔️</span><span>🌱</span></div>',
+                options: [
+                  { label: 'BASSO', value: 'correct' },
+                  { label: 'LUNGO', value: 'wrong' },
+                  { label: 'GRANDE', value: 'wrong' },
+                  { label: 'LARGO', value: 'wrong' }
+                ],
+                hint: 'Se un albero non è alto, allora è...'
+              }
+            ]
+          },
+          {
+            id: 5,
+            title: 'Piccole Storie e Frasi',
+            icon: '📚',
+            questions: [
+              {
+                tag: 'Comprensione',
+                text: 'Leggi: "La volpe rossa dorme sotto la quercia." Dove dorme la volpe?',
+                visual: '<div class="text-5xl">🦊🌳</div>',
+                options: [
+                  { label: 'Sotto la quercia', value: 'correct' },
+                  { label: 'Nel lago', value: 'wrong' },
+                  { label: 'Su una nuvola', value: 'wrong' },
+                  { label: 'In cucina', value: 'wrong' }
+                ],
+                hint: 'Rileggi l’ultima parte della frase!'
+              },
+              {
+                tag: 'Riordino logico',
+                text: 'Quale frase è messa nell’ordine giusto?',
+                visual: '<div class="text-5xl">🐝🍯</div>',
+                options: [
+                  { label: 'L’ape produce il miele.', value: 'correct' },
+                  { label: 'Miele il produce ape l’.', value: 'wrong' },
+                  { label: 'Produce l’ape miele il.', value: 'wrong' },
+                  { label: 'Il l’ape miele produce.', value: 'wrong' }
+                ],
+                hint: 'Chi compie l’azione va all’inizio!'
+              },
+              {
+                tag: 'Punteggiatura',
+                text: 'Che segno mettiamo alla fine della domanda: "Come ti chiami ___"?',
+                visual: '<div class="text-5xl font-black text-rose-500">❓</div>',
+                options: [
+                  { label: '? (punto interrogativo)', value: 'correct' },
+                  { label: '. (punto fermo)', value: 'wrong' },
+                  { label: ', (virgola)', value: 'wrong' },
+                  { label: ': (due punti)', value: 'wrong' }
+                ],
+                hint: 'Quando facciamo una domanda usiamo il punto interrogativo!'
+              }
+            ]
+          }
+        ]
+      },
+      {
+        id: 'matematica',
+        name: 'Matematica',
+        areaTitle: 'La Radura dei Numeri',
+        icon: '🔢',
+        colorClass: 'from-sky-400 to-blue-600',
+        borderClass: 'border-sky-300',
+        treasure: {
+          icon: '🍄',
+          name: 'Fungo Luminoso',
+          desc: 'Hai completato tutti e 5 i livelli di Matematica!'
+        },
+        levels: [
+          {
+            id: 1,
+            title: 'Addizioni entro il 20',
+            icon: '➕',
+            questions: [
+              {
+                tag: 'Addizione entro il 20',
+                text: 'Quanto fa 8 + 5?',
+                visual: '<div class="bg-sky-50 border-3 border-sky-300 rounded-2xl px-6 py-3 text-3xl sm:text-4xl font-black text-sky-900">8 + 5 = ?</div>',
+                options: [
+                  { label: '13', value: 'correct' },
+                  { label: '12', value: 'wrong' },
+                  { label: '14', value: 'wrong' },
+                  { label: '11', value: 'wrong' }
+                ],
+                hint: 'Parti da 8 e conta 5 passi avanti!'
+              },
+              {
+                tag: 'Addizione entro il 20',
+                text: 'Quanto fa 9 + 7?',
+                visual: '<div class="bg-sky-50 border-3 border-sky-300 rounded-2xl px-6 py-3 text-3xl sm:text-4xl font-black text-sky-900">9 + 7 = ?</div>',
+                options: [
+                  { label: '16', value: 'correct' },
+                  { label: '15', value: 'wrong' },
+                  { label: '17', value: 'wrong' },
+                  { label: '14', value: 'wrong' }
+                ],
+                hint: 'Fai 9 + 1 = 10, poi aggiungi gli altri 6!'
+              },
+              {
+                tag: 'Addizione entro il 20',
+                text: 'Quanto fa 12 + 6?',
+                visual: '<div class="bg-sky-50 border-3 border-sky-300 rounded-2xl px-6 py-3 text-3xl sm:text-4xl font-black text-sky-900">12 + 6 = ?</div>',
+                options: [
+                  { label: '18', value: 'correct' },
+                  { label: '16', value: 'wrong' },
+                  { label: '19', value: 'wrong' },
+                  { label: '17', value: 'wrong' }
+                ],
+                hint: 'Somma le unità: 2 + 6 = 8, e tieni la decina (10)!'
+              }
+            ]
+          },
+          {
+            id: 2,
+            title: 'Sottrazioni entro il 20',
+            icon: '➖',
+            questions: [
+              {
+                tag: 'Sottrazione entro il 20',
+                text: 'Quanto fa 15 - 6?',
+                visual: '<div class="bg-sky-50 border-3 border-sky-300 rounded-2xl px-6 py-3 text-3xl sm:text-4xl font-black text-sky-900">15 - 6 = ?</div>',
+                options: [
+                  { label: '9', value: 'correct' },
+                  { label: '8', value: 'wrong' },
+                  { label: '10', value: 'wrong' },
+                  { label: '11', value: 'wrong' }
+                ],
+                hint: 'Togli prima 5 (arrivi a 10), poi togli 1!'
+              },
+              {
+                tag: 'Sottrazione entro il 20',
+                text: 'Quanto fa 18 - 5?',
+                visual: '<div class="bg-sky-50 border-3 border-sky-300 rounded-2xl px-6 py-3 text-3xl sm:text-4xl font-black text-sky-900">18 - 5 = ?</div>',
+                options: [
+                  { label: '13', value: 'correct' },
+                  { label: '12', value: 'wrong' },
+                  { label: '14', value: 'wrong' },
+                  { label: '11', value: 'wrong' }
+                ],
+                hint: 'Togli 5 da 8: resta 3, più 10 fa 13!'
+              },
+              {
+                tag: 'Sottrazione entro il 20',
+                text: 'Quanto fa 14 - 9?',
+                visual: '<div class="bg-sky-50 border-3 border-sky-300 rounded-2xl px-6 py-3 text-3xl sm:text-4xl font-black text-sky-900">14 - 9 = ?</div>',
+                options: [
+                  { label: '5', value: 'correct' },
+                  { label: '6', value: 'wrong' },
+                  { label: '4', value: 'wrong' },
+                  { label: '7', value: 'wrong' }
+                ],
+                hint: 'Da 9 per arrivare a 14 quanti passi mancano?'
+              }
+            ]
+          },
+          {
+            id: 3,
+            title: 'Tabelline del 2, 5 e 10',
+            icon: '✖️',
+            questions: [
+              {
+                tag: 'Tabellina del 2',
+                text: 'Quanto fa 2 × 6?',
+                visual: '<div class="text-4xl flex flex-wrap justify-center gap-3"><span>🍒</span><span>🍒</span><span>🍒</span><span>🍒</span><span>🍒</span><span>🍒</span></div>',
+                options: [
+                  { label: '12', value: 'correct' },
+                  { label: '10', value: 'wrong' },
+                  { label: '14', value: 'wrong' },
+                  { label: '8', value: 'wrong' }
+                ],
+                hint: 'È il doppio di 6!'
+              },
+              {
+                tag: 'Tabellina del 5',
+                text: 'Quanto fa 5 × 4?',
+                visual: '<div class="bg-sky-50 border-3 border-sky-300 rounded-2xl px-6 py-3 text-3xl sm:text-4xl font-black text-sky-900">5 × 4 = ?</div>',
+                options: [
+                  { label: '20', value: 'correct' },
+                  { label: '15', value: 'wrong' },
+                  { label: '25', value: 'wrong' },
+                  { label: '16', value: 'wrong' }
+                ],
+                hint: 'Conta per 5 quattro volte: 5, 10, 15, ...'
+              },
+              {
+                tag: 'Tabellina del 10',
+                text: 'Quanto fa 10 × 7?',
+                visual: '<div class="bg-sky-50 border-3 border-sky-300 rounded-2xl px-6 py-3 text-3xl sm:text-4xl font-black text-sky-900">10 × 7 = ?</div>',
+                options: [
+                  { label: '70', value: 'correct' },
+                  { label: '17', value: 'wrong' },
+                  { label: '60', value: 'wrong' },
+                  { label: '80', value: 'wrong' }
+                ],
+                hint: 'Moltiplicare per 10 vuol dire aggiungere uno zero!'
+              }
+            ]
+          },
+          {
+            id: 4,
+            title: 'Calcoli entro il 100',
+            icon: '🧮',
+            questions: [
+              {
+                tag: 'Addizione entro il 100',
+                text: 'Quanto fa 24 + 15?',
+                visual: '<div class="bg-sky-50 border-3 border-sky-300 rounded-2xl px-6 py-3 text-3xl sm:text-4xl font-black text-sky-900">24 + 15 = ?</div>',
+                options: [
+                  { label: '39', value: 'correct' },
+                  { label: '38', value: 'wrong' },
+                  { label: '41', value: 'wrong' },
+                  { label: '29', value: 'wrong' }
+                ],
+                hint: 'Somma prima le decine (20 + 10 = 30) e poi le unità (4 + 5 = 9)!'
+              },
+              {
+                tag: 'Sottrazione entro il 100',
+                text: 'Quanto fa 60 - 20?',
+                visual: '<div class="bg-sky-50 border-3 border-sky-300 rounded-2xl px-6 py-3 text-3xl sm:text-4xl font-black text-sky-900">60 - 20 = ?</div>',
+                options: [
+                  { label: '40', value: 'correct' },
+                  { label: '30', value: 'wrong' },
+                  { label: '50', value: 'wrong' },
+                  { label: '45', value: 'wrong' }
+                ],
+                hint: 'Fai 6 - 2 = 4, poi aggiungi lo zero delle decine!'
+              },
+              {
+                tag: 'Addizione con facile cambio',
+                text: 'Quanto fa 38 + 5?',
+                visual: '<div class="bg-sky-50 border-3 border-sky-300 rounded-2xl px-6 py-3 text-3xl sm:text-4xl font-black text-sky-900">38 + 5 = ?</div>',
+                options: [
+                  { label: '43', value: 'correct' },
+                  { label: '42', value: 'wrong' },
+                  { label: '44', value: 'wrong' },
+                  { label: '33', value: 'wrong' }
+                ],
+                hint: '38 + 2 = 40, poi aggiungi ancora 3!'
+              }
+            ]
+          },
+          {
+            id: 5,
+            title: 'Piccoli Problemi dell’Isola',
+            icon: '💡',
+            questions: [
+              {
+                tag: 'Problema illustrato',
+                text: 'Uno scoiattolo trova 3 sacchetti con 5 ghiande ciascuno. Quante ghiande ha in tutto?',
+                visual: '<div class="text-3xl flex flex-wrap justify-center gap-3"><span>🌰×5</span><span>🌰×5</span><span>🌰×5</span></div>',
+                options: [
+                  { label: '15 ghiande', value: 'correct' },
+                  { label: '8 ghiande', value: 'wrong' },
+                  { label: '12 ghiande', value: 'wrong' },
+                  { label: '20 ghiande', value: 'wrong' }
+                ],
+                hint: 'Puoi fare 5 + 5 + 5 oppure 3 × 5!'
+              },
+              {
+                tag: 'Problema illustrato',
+                text: 'Nel prato ci sono 16 farfalle. 7 volano via tra gli alberi. Quante ne restano?',
+                visual: '<div class="text-4xl">🦋 16 − 7 = ?</div>',
+                options: [
+                  { label: '9 farfalle', value: 'correct' },
+                  { label: '10 farfalle', value: 'wrong' },
+                  { label: '8 farfalle', value: 'wrong' },
+                  { label: '23 farfalle', value: 'wrong' }
+                ],
+                hint: 'Quando volano via devi fare una sottrazione: 16 - 7!'
+              },
+              {
+                tag: 'Problema illustrato',
+                text: 'Giulia raccoglie 12 fiori gialli e 8 fiori rossi. Quanti fiori ha in totale?',
+                visual: '<div class="text-4xl">🌼 12 + 🌹 8 = ?</div>',
+                options: [
+                  { label: '20 fiori', value: 'correct' },
+                  { label: '19 fiori', value: 'wrong' },
+                  { label: '18 fiori', value: 'wrong' },
+                  { label: '22 fiori', value: 'wrong' }
+                ],
+                hint: 'In totale significa che devi sommare: 12 + 8!'
+              }
+            ]
+          }
+        ]
+      },
+      {
+        id: 'logica',
+        name: 'Logico-Matematica',
+        areaTitle: 'Il Ponte degli Indovinelli',
+        icon: '🧩',
+        colorClass: 'from-violet-400 to-purple-600',
+        borderClass: 'border-violet-300',
+        treasure: {
+          icon: '🗝️',
+          name: 'Chiave della Radura',
+          desc: 'Hai completato tutti e 5 i livelli di Logico-Matematica!'
+        },
+        levels: [
+          {
+            id: 1,
+            title: 'Sequenze di Numeri',
+            icon: '🔢',
+            questions: [
+              {
+                tag: 'Sequenza numerica',
+                text: 'Quale numero manca per continuare il sentiero?',
+                visual: '<div class="bg-violet-50 border-3 border-violet-300 rounded-2xl px-5 py-3 text-3xl sm:text-4xl font-black text-violet-900">5, 10, 15, <span class="text-rose-600">?</span>, 25</div>',
+                options: [
+                  { label: '20', value: 'correct' },
+                  { label: '16', value: 'wrong' },
+                  { label: '18', value: 'wrong' },
+                  { label: '22', value: 'wrong' }
+                ],
+                hint: 'Ogni volta il numero salta avanti di 5!'
+              },
+              {
+                tag: 'Sequenza numerica',
+                text: 'Quale numero viene subito dopo?',
+                visual: '<div class="bg-violet-50 border-3 border-violet-300 rounded-2xl px-5 py-3 text-3xl sm:text-4xl font-black text-violet-900">2, 4, 6, 8, <span class="text-rose-600">?</span></div>',
+                options: [
+                  { label: '10', value: 'correct' },
+                  { label: '9', value: 'wrong' },
+                  { label: '11', value: 'wrong' },
+                  { label: '12', value: 'wrong' }
+                ],
+                hint: 'Si aggiunge sempre +2!'
+              },
+              {
+                tag: 'Sequenza all’indietro',
+                text: 'Quale numero manca nel conto alla rovescia?',
+                visual: '<div class="bg-violet-50 border-3 border-violet-300 rounded-2xl px-5 py-3 text-3xl sm:text-4xl font-black text-violet-900">10, 9, <span class="text-rose-600">?</span>, 7, 6</div>',
+                options: [
+                  { label: '8', value: 'correct' },
+                  { label: '5', value: 'wrong' },
+                  { label: '11', value: 'wrong' },
+                  { label: '7', value: 'wrong' }
+                ],
+                hint: 'Scendi di uno ogni volta!'
+              }
+            ]
+          },
+          {
+            id: 2,
+            title: 'Sequenze di Simboli',
+            icon: '🔁',
+            questions: [
+              {
+                tag: 'Sequenza di simboli',
+                text: 'Cosa viene subito dopo nella fila dell’isola?',
+                visual: '<div class="bg-emerald-50 border-3 border-emerald-300 rounded-2xl px-4 py-3 text-4xl flex items-center justify-center gap-2"><span>🍄</span><span>🍃</span><span>🍄</span><span>🍃</span><span>🍄</span><span class="text-rose-500 font-black">?</span></div>',
+                options: [
+                  { label: '🍃 Foglia', value: 'correct' },
+                  { label: '🍄 Fungo', value: 'wrong' },
+                  { label: '🌸 Fiore', value: 'wrong' },
+                  { label: '⭐ Stella', value: 'wrong' }
+                ],
+                hint: 'Si alternano uno dopo l’altro: fungo, foglia, fungo, foglia...'
+              },
+              {
+                tag: 'Sequenza di forme',
+                text: 'Quale forma continua la collana?',
+                visual: '<div class="bg-violet-50 border-3 border-violet-300 rounded-2xl px-4 py-3 text-4xl flex items-center justify-center gap-2"><span>🔴</span><span>🔴</span><span>🟦</span><span>🔴</span><span>🔴</span><span class="text-rose-500 font-black">?</span></div>',
+                options: [
+                  { label: '🟦 Quadrato blu', value: 'correct' },
+                  { label: '🔴 Cerchio rosso', value: 'wrong' },
+                  { label: '🟡 Cerchio giallo', value: 'wrong' },
+                  { label: '🔺 Triangolo', value: 'wrong' }
+                ],
+                hint: 'Due cerchi rossi, poi un quadrato blu!'
+              },
+              {
+                tag: 'Sequenza di colori',
+                text: 'Quale pallina manca?',
+                visual: '<div class="bg-violet-50 border-3 border-violet-300 rounded-2xl px-4 py-3 text-4xl flex items-center justify-center gap-2"><span>🟡</span><span>🟢</span><span>🔵</span><span>🟡</span><span>🟢</span><span class="text-rose-500 font-black">?</span></div>',
+                options: [
+                  { label: '🔵 Blu', value: 'correct' },
+                  { label: '🟡 Gialla', value: 'wrong' },
+                  { label: '🟢 Verde', value: 'wrong' },
+                  { label: '🔴 Rossa', value: 'wrong' }
+                ],
+                hint: 'Guarda il ciclo: gialla, verde, blu!'
+              }
+            ]
+          },
+          {
+            id: 3,
+            title: 'Trova l’Intruso',
+            icon: '🔍',
+            questions: [
+              {
+                tag: 'Chi è l’intruso?',
+                text: 'Quale elemento NON appartiene al gruppo degli animali?',
+                visual: '<div class="text-5xl flex justify-center gap-4"><span>🦊</span><span>🦉</span><span>🐿️</span><span>🪑</span></div>',
+                options: [
+                  { label: '🪑 Sedia', value: 'correct' },
+                  { label: '🦊 Volpe', value: 'wrong' },
+                  { label: '🦉 Gufo', value: 'wrong' },
+                  { label: '🐿️ Scoiattolo', value: 'wrong' }
+                ],
+                hint: 'Tre sono animali, uno è un mobile!'
+              },
+              {
+                tag: 'Chi è l’intruso?',
+                text: 'Quale tra questi NON è un frutto?',
+                visual: '<div class="text-5xl flex justify-center gap-4"><span>🍎</span><span>🍌</span><span>🍓</span><span>👟</span></div>',
+                options: [
+                  { label: '👟 Scarpa', value: 'correct' },
+                  { label: '🍎 Mela', value: 'wrong' },
+                  { label: '🍌 Banana', value: 'wrong' },
+                  { label: '🍓 Fragola', value: 'wrong' }
+                ],
+                hint: 'Tre si mangiano, una si mette ai piedi!'
+              },
+              {
+                tag: 'Chi è l’intruso?',
+                text: 'Quale tra questi NON vola nel cielo?',
+                visual: '<div class="text-5xl flex justify-center gap-4"><span>🦅</span><span>🦋</span><span>✈️</span><span>🐢</span></div>',
+                options: [
+                  { label: '🐢 Tartaruga', value: 'correct' },
+                  { label: '🦅 Aquila', value: 'wrong' },
+                  { label: '🦋 Farfalla', value: 'wrong' },
+                  { label: '✈️ Aereo', value: 'wrong' }
+                ],
+                hint: 'Una cammina piano piano sulla terra!'
+              }
+            ]
+          },
+          {
+            id: 4,
+            title: 'Maggiore, Minore, Decine e Unità',
+            icon: '⚖️',
+            questions: [
+              {
+                tag: 'Confronto di numeri',
+                text: 'Quale simbolo va al posto del punto interrogativo?',
+                visual: '<div class="bg-amber-50 border-3 border-amber-300 rounded-2xl px-6 py-3 text-3xl sm:text-4xl font-black text-emerald-900">47 <span class="text-amber-600 mx-2">?</span> 39</div>',
+                options: [
+                  { label: '>  (maggiore)', value: 'correct' },
+                  { label: '<  (minore)', value: 'wrong' },
+                  { label: '=  (uguale)', value: 'wrong' },
+                  { label: '+  (più)', value: 'wrong' }
+                ],
+                hint: 'La bocca del coccodrillo mangia sempre il numero più grande!'
+              },
+              {
+                tag: 'Decine e Unità',
+                text: 'Come si scompone il numero 34 in decine (da) e unità (u)?',
+                visual: '<div class="bg-violet-50 border-3 border-violet-300 rounded-2xl px-6 py-3 text-3xl sm:text-4xl font-black text-violet-900">34 = <span class="text-rose-600">?</span> da + <span class="text-sky-600">?</span> u</div>',
+                options: [
+                  { label: '3 da e 4 u', value: 'correct' },
+                  { label: '4 da e 3 u', value: 'wrong' },
+                  { label: '3 da e 0 u', value: 'wrong' },
+                  { label: '30 da e 4 u', value: 'wrong' }
+                ],
+                hint: 'La prima cifra a sinistra indica le decine (da), la seconda a destra indica le unità (u)!'
+              },
+              {
+                tag: 'Decine e Unità',
+                text: 'Come si scompone il numero 52 in decine (da) e unità (u)?',
+                visual: '<div class="bg-violet-50 border-3 border-violet-300 rounded-2xl px-6 py-3 text-3xl sm:text-4xl font-black text-violet-900">52 = <span class="text-rose-600">?</span> da + <span class="text-sky-600">?</span> u</div>',
+                options: [
+                  { label: '5 da e 2 u', value: 'correct' },
+                  { label: '2 da e 5 u', value: 'wrong' },
+                  { label: '5 da e 5 u', value: 'wrong' },
+                  { label: '50 da e 2 u', value: 'wrong' }
+                ],
+                hint: 'Conta i gruppi da 10 (decine) e le unità che restano!'
+              }
+            ]
+          },
+          {
+            id: 5,
+            title: 'Indovinelli Logici Veloci',
+            icon: '🧠',
+            questions: [
+              {
+                tag: 'Indovinello',
+                text: 'Nel nido ci sono 2 uccellini. Ne arrivano altri 3, poi 1 vola via. Quanti ne restano?',
+                visual: '<div class="text-4xl flex items-center justify-center gap-2"><span>🐦🐦</span><span class="text-2xl font-black text-emerald-700">+</span><span>🐦🐦🐦</span><span class="text-2xl font-black text-rose-600">-</span><span>🐦</span></div>',
+                options: [
+                  { label: '4 uccellini', value: 'correct' },
+                  { label: '5 uccellini', value: 'wrong' },
+                  { label: '3 uccellini', value: 'wrong' },
+                  { label: '6 uccellini', value: 'wrong' }
+                ],
+                hint: 'Fai prima 2 + 3 = 5, poi togli 1!'
+              },
+              {
+                tag: 'Indovinello',
+                text: 'Più è grande e meno ci si vede. Che cos’è?',
+                visual: '<div class="text-5xl">🌙✨</div>',
+                options: [
+                  { label: 'Il buio', value: 'correct' },
+                  { label: 'Il sole', value: 'wrong' },
+                  { label: 'La lampada', value: 'wrong' },
+                  { label: 'Una finestra', value: 'wrong' }
+                ],
+                hint: 'Quando arriva la notte, più ce n’è e meno vedi!'
+              },
+              {
+                tag: 'Indovinello numerico',
+                text: 'Sono un numero più grande di 10 ma più piccolo di 12. Chi sono?',
+                visual: '<div class="text-4xl font-black text-violet-900">10 &lt; ? &lt; 12</div>',
+                options: [
+                  { label: '11', value: 'correct' },
+                  { label: '9', value: 'wrong' },
+                  { label: '13', value: 'wrong' },
+                  { label: '10', value: 'wrong' }
+                ],
+                hint: 'È il numero che sta proprio in mezzo tra 10 e 12!'
+              }
+            ]
+          }
+        ]
+      },
+      {
+        id: 'musica',
+        name: 'Musica',
+        areaTitle: 'Musica con Leo',
+        icon: '🎵',
+        colorClass: 'from-amber-400 to-orange-500',
+        borderClass: 'border-amber-300',
+        treasure: {
+          icon: '<svg viewBox="2 0 50 102" aria-label="Chiave di violino dorata" style="width:0.65em;height:1.25em;display:inline-block;vertical-align:-0.2em;filter:drop-shadow(0 2px 2px rgba(127,79,36,0.35));"><path d="M 31 61 C 27 59, 25 53, 30 50 C 36 46, 44 51, 44 60 C 44 71, 34 78, 23 76 C 12 73, 7 61, 12 49 C 17 37, 36 28, 39 16 C 41 8, 37 4, 33 6 C 28 9, 26 17, 28 28 L 37 82 C 38 90, 32 95, 25 94 C 19 93, 17 87, 21 84" fill="none" stroke="#8C5308" stroke-width="8.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M 31 61 C 27 59, 25 53, 30 50 C 36 46, 44 51, 44 60 C 44 71, 34 78, 23 76 C 12 73, 7 61, 12 49 C 17 37, 36 28, 39 16 C 41 8, 37 4, 33 6 C 28 9, 26 17, 28 28 L 37 82 C 38 90, 32 95, 25 94 C 19 93, 17 87, 21 84" fill="none" stroke="#F4B400" stroke-width="5.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M 31 61 C 27 59, 25 53, 30 50 C 36 46, 44 51, 44 60 C 44 71, 34 78, 23 76 C 12 73, 7 61, 12 49 C 17 37, 36 28, 39 16 C 41 8, 37 4, 33 6 C 28 9, 26 17, 28 28 L 37 82 C 38 90, 32 95, 25 94 C 19 93, 17 87, 21 84" fill="none" stroke="#FFE680" stroke-width="1.62" stroke-linecap="round" stroke-linejoin="round" opacity="0.8"/><circle cx="21.5" cy="85.2" r="5.1" fill="#8C5308"/><circle cx="21.5" cy="85.2" r="3.8" fill="#F4B400"/><circle cx="20.5" cy="84.2" r="1.44" fill="#FFF3B0"/></svg>',
+          name: 'La chiave di violino dorata',
+          desc: 'Hai completato tutti e 5 i livelli di Musica!'
+        },
+        levels: [
+          {
+            id: 1,
+            title: 'Suono Acuto o Grave',
+            icon: '🎼',
+            questions: [
+              {
+                tag: 'Acuto o Grave',
+                text: 'Ascolta i due suoni: il SECONDO suono è più acuto (alto) o più grave (basso)?',
+                visual: `
+                  <button onclick="playPitchDemo(261.63, 587.33)" class="btn-3d btn-gold rounded-2xl px-6 py-3 font-black text-lg flex items-center gap-2">
+                    🔊 Ascolta i due suoni
+                  </button>
+                `,
+                options: [
+                  { label: '⬆️ Più ACUTO (alto)', value: 'correct' },
+                  { label: '⬇️ Più GRAVE (basso)', value: 'wrong' }
+                ],
+                hint: 'Il secondo suono sale verso l’alto come un uccellino!'
+              },
+              {
+                tag: 'Acuto o Grave',
+                text: 'Ascolta bene adesso: il SECONDO suono è più acuto o più grave?',
+                visual: `
+                  <button onclick="playPitchDemo(659.25, 220)" class="btn-3d btn-gold rounded-2xl px-6 py-3 font-black text-lg flex items-center gap-2">
+                    🔊 Ascolta i due suoni
+                  </button>
+                `,
+                options: [
+                  { label: '⬇️ Più GRAVE (basso)', value: 'correct' },
+                  { label: '⬆️ Più ACUTO (alto)', value: 'wrong' }
+                ],
+                hint: 'Il secondo suono scende verso il basso come il passo di un orso!'
+              },
+              {
+                tag: 'Acuto o Grave',
+                text: 'Ascolta un’ultima coppia: il SECONDO suono sale (acuto) o scende (grave)?',
+                visual: `
+                  <button onclick="playPitchDemo(293.66, 523.25)" class="btn-3d btn-gold rounded-2xl px-6 py-3 font-black text-lg flex items-center gap-2">
+                    🔊 Ascolta i due suoni
+                  </button>
+                `,
+                options: [
+                  { label: '⬆️ Più ACUTO (alto)', value: 'correct' },
+                  { label: '⬇️ Più GRAVE (basso)', value: 'wrong' }
+                ],
+                hint: 'Chiudi gli occhi e immagina se la nota vola su o giù!'
+              }
+            ]
+          },
+          {
+            id: 2,
+            title: 'Suono Lungo o Corto',
+            icon: '〰️',
+            questions: [
+              {
+                tag: 'Durata del suono',
+                text: 'Ascolta questa nota: è un suono LUNGO o un suono CORTO?',
+                visual: `
+                  <button onclick="playDurationDemo('long')" class="btn-3d btn-gold rounded-2xl px-6 py-3 font-black text-lg flex items-center gap-2">
+                    🎺 Ascolta la nota
+                  </button>
+                `,
+                options: [
+                  { label: '〰️ Suono LUNGO', value: 'correct' },
+                  { label: '• Suono CORTO', value: 'wrong' }
+                ],
+                hint: 'Senti quanto dura nel tempo prima di fermarsi!'
+              },
+              {
+                tag: 'Durata del suono',
+                text: 'Ascolta questa nuova nota: è un suono LUNGO o un suono CORTO?',
+                visual: `
+                  <button onclick="playDurationDemo('short')" class="btn-3d btn-gold rounded-2xl px-6 py-3 font-black text-lg flex items-center gap-2">
+                    🎺 Ascolta la nota
+                  </button>
+                `,
+                options: [
+                  { label: '• Suono CORTO', value: 'correct' },
+                  { label: '〰️ Suono LUNGO', value: 'wrong' }
+                ],
+                hint: 'È velocissimo, dura solo un attimo!'
+              },
+              {
+                tag: 'Durata del suono',
+                text: 'Riascolta bene questa nota: è LUNGA o CORTA?',
+                visual: `
+                  <button onclick="playDurationDemo('long')" class="btn-3d btn-gold rounded-2xl px-6 py-3 font-black text-lg flex items-center gap-2">
+                    🎺 Ascolta la nota
+                  </button>
+                `,
+                options: [
+                  { label: '〰️ Suono LUNGO', value: 'correct' },
+                  { label: '• Suono CORTO', value: 'wrong' }
+                ],
+                hint: 'Rimane accesa per più di un secondo!'
+              }
+            ]
+          },
+          {
+            id: 3,
+            title: 'Conta i Battiti (Ritmo)',
+            icon: '🥁',
+            questions: [
+              {
+                tag: 'Ritmo del tamburello',
+                text: 'Ascolta il tamburello del Maestro Ulisse: quanti battiti senti?',
+                visual: `
+                  <button onclick="playRhythmDemo(3)" class="btn-3d btn-gold rounded-2xl px-6 py-3 font-black text-lg flex items-center gap-2">
+                    🥁 Ascolta il ritmo
+                  </button>
+                `,
+                options: [
+                  { label: '3 battiti', value: 'correct' },
+                  { label: '2 battiti', value: 'wrong' },
+                  { label: '4 battiti', value: 'wrong' },
+                  { label: '5 battiti', value: 'wrong' }
+                ],
+                hint: 'Riascolta battendo le mani insieme al tamburello!'
+              },
+              {
+                tag: 'Ritmo del tamburello',
+                text: 'Quanti battiti senti questa volta?',
+                visual: `
+                  <button onclick="playRhythmDemo(4)" class="btn-3d btn-gold rounded-2xl px-6 py-3 font-black text-lg flex items-center gap-2">
+                    🥁 Ascolta il ritmo
+                  </button>
+                `,
+                options: [
+                  { label: '4 battiti', value: 'correct' },
+                  { label: '2 battiti', value: 'wrong' },
+                  { label: '3 battiti', value: 'wrong' },
+                  { label: '6 battiti', value: 'wrong' }
+                ],
+                hint: 'Contali uno alla volta sulle dita!'
+              },
+              {
+                tag: 'Ritmo del tamburello',
+                text: 'E in questo ritmo più vivace, quanti battiti ci sono?',
+                visual: `
+                  <button onclick="playRhythmDemo(2)" class="btn-3d btn-gold rounded-2xl px-6 py-3 font-black text-lg flex items-center gap-2">
+                    🥁 Ascolta il ritmo
+                  </button>
+                `,
+                options: [
+                  { label: '2 battiti', value: 'correct' },
+                  { label: '3 battiti', value: 'wrong' },
+                  { label: '4 battiti', value: 'wrong' },
+                  { label: '6 battiti', value: 'wrong' }
+                ],
+                hint: 'Prova a fare un passo per ogni battito!'
+              }
+            ]
+          },
+          {
+            id: 4,
+            title: 'Suoni Naturali e Artificiali',
+            icon: '🌿',
+            questions: [
+              {
+                tag: 'Suono Naturale o Artificiale?',
+                text: 'Il canto di un uccellino sull’isola è un suono NATURALE o ARTIFICIALE?',
+                visual: '<div class="text-6xl">🐦🌳</div>',
+                options: [
+                  { label: 'NATURALE', value: 'correct' },
+                  { label: 'ARTIFICIALE', value: 'wrong' }
+                ],
+                hint: 'I suoni naturali vengono dalla natura, senza macchine o strumenti!'
+              },
+              {
+                tag: 'Suono Naturale o Artificiale?',
+                text: 'Il suono del clacson di un’automobile è un suono NATURALE o ARTIFICIALE?',
+                visual: '<div class="text-6xl">🚗📢</div>',
+                options: [
+                  { label: 'ARTIFICIALE', value: 'correct' },
+                  { label: 'NATURALE', value: 'wrong' }
+                ],
+                hint: 'I suoni artificiali sono prodotti da oggetti o macchine costruiti dall’uomo!'
+              },
+              {
+                tag: 'Suono Naturale o Artificiale?',
+                text: 'Il rumore della pioggia che cade sulle foglie è un suono NATURALE o ARTIFICIALE?',
+                visual: '<div class="text-6xl">🌧️🍃</div>',
+                options: [
+                  { label: 'NATURALE', value: 'correct' },
+                  { label: 'ARTIFICIALE', value: 'wrong' }
+                ],
+                hint: 'La pioggia fa parte della natura!'
+              }
+            ]
+          },
+          {
+            id: 5,
+            title: 'Combina Suono e Ritmo',
+            icon: '🎹',
+            questions: [
+              {
+                tag: 'Sequenza sonora',
+                text: 'Ascolta la melodia di 3 note: sale verso l’alto o scende verso il basso?',
+                visual: `
+                  <button onclick="playMelodyDemo([261.63, 329.63, 392.00])" class="btn-3d btn-gold rounded-2xl px-6 py-3 font-black text-lg flex items-center gap-2">
+                    🎶 Ascolta la melodia
+                  </button>
+                `,
+                options: [
+                  { label: '📈 Sale (dal grave all’acuto)', value: 'correct' },
+                  { label: '📉 Scende (dall’acuto al grave)', value: 'wrong' }
+                ],
+                hint: 'Ascolta se l’ultima nota è più alta della prima!'
+              },
+              {
+                tag: 'Sequenza sonora',
+                text: 'Ascolta queste 3 note: sono tutte UGUALI o cambiano altezza?',
+                visual: `
+                  <button onclick="playMelodyDemo([440, 440, 440])" class="btn-3d btn-gold rounded-2xl px-6 py-3 font-black text-lg flex items-center gap-2">
+                    🎶 Ascolta le 3 note
+                  </button>
+                `,
+                options: [
+                  { label: '🟰 Sono tutte UGUALI', value: 'correct' },
+                  { label: '📈 Salgono tutte', value: 'wrong' }
+                ],
+                hint: 'Sembra sempre la stessa nota ripetuta!'
+              },
+              {
+                tag: 'Ritmo misto',
+                text: 'Ascolta: quante note CORTE senti prima della nota LUNGA finale?',
+                visual: `
+                  <button onclick="playShortLongPattern()" class="btn-3d btn-gold rounded-2xl px-6 py-3 font-black text-lg flex items-center gap-2">
+                    🥁 Ascolta il motivo
+                  </button>
+                `,
+                options: [
+                  { label: '2 corte + 1 lunga', value: 'correct' },
+                  { label: '3 corte + 1 lunga', value: 'wrong' },
+                  { label: '1 corta + 1 lunga', value: 'wrong' }
+                ],
+                hint: 'Ascolta: "ti - ti - taa!"'
+              }
+            ]
+          }
+        ]
+      },
+      {
+        id: 'arte',
+        name: 'Arte e Immagine',
+        areaTitle: 'La Grotta dei Colori',
+        icon: '🎨',
+        colorClass: 'from-pink-400 to-fuchsia-600',
+        borderClass: 'border-pink-300',
+        treasure: {
+          icon: '🎨',
+          name: 'Tavolozza Magica',
+          desc: 'Hai completato tutti e 5 i livelli di Arte e Immagine!'
+        },
+        levels: [
+          {
+            id: 1,
+            title: 'Colori Primari e Secondari',
+            icon: '🌈',
+            questions: [
+              {
+                tag: 'Colori primari',
+                text: 'Quale di questi è un COLORE PRIMARIO?',
+                visual: '<div class="flex gap-3"><span class="w-12 h-12 rounded-full bg-yellow-400 border-4 border-white shadow"></span><span class="w-12 h-12 rounded-full bg-green-500 border-4 border-white shadow"></span><span class="w-12 h-12 rounded-full bg-orange-500 border-4 border-white shadow"></span></div>',
+                options: [
+                  { label: '🟡 GIALLO', value: 'correct' },
+                  { label: '🟢 VERDE', value: 'wrong' },
+                  { label: '🟠 ARANCIONE', value: 'wrong' },
+                  { label: '🟣 VIOLA', value: 'wrong' }
+                ],
+                hint: 'I colori primari sono 3: Giallo, Rosso (Magenta) e Blu (Ciano)!'
+              },
+              {
+                tag: 'Colori secondari',
+                text: 'Quale di questi è un COLORE SECONDARIO?',
+                visual: '<div class="text-5xl">🎨✨</div>',
+                options: [
+                  { label: '🟢 VERDE', value: 'correct' },
+                  { label: '🟡 GIALLO', value: 'wrong' },
+                  { label: '🔴 ROSSO', value: 'wrong' },
+                  { label: '🔵 BLU', value: 'wrong' }
+                ],
+                hint: 'Il verde nasce mescolando due colori primari!'
+              },
+              {
+                tag: 'Colori primari',
+                text: 'Quanti sono i colori primari in tutto?',
+                visual: '<div class="flex gap-2"><span class="w-10 h-10 rounded-full bg-yellow-400 border-2 border-white shadow"></span><span class="w-10 h-10 rounded-full bg-red-500 border-2 border-white shadow"></span><span class="w-10 h-10 rounded-full bg-blue-500 border-2 border-white shadow"></span></div>',
+                options: [
+                  { label: '3 colori', value: 'correct' },
+                  { label: '2 colori', value: 'wrong' },
+                  { label: '5 colori', value: 'wrong' },
+                  { label: '7 colori', value: 'wrong' }
+                ],
+                hint: 'Guardali qui sopra: giallo, rosso e blu!'
+              }
+            ]
+          },
+          {
+            id: 2,
+            title: 'Colori Caldi e Freddi',
+            icon: '🔥',
+            questions: [
+              {
+                tag: 'Colori caldi',
+                text: 'Quale tra questi è un COLORE CALDO (come il sole e il fuoco)?',
+                visual: '<div class="text-5xl">☀️🔥🍂</div>',
+                options: [
+                  { label: '🟠 ARANCIONE', value: 'correct' },
+                  { label: '🔵 BLU', value: 'wrong' },
+                  { label: '🟢 VERDE', value: 'wrong' },
+                  { label: '🟣 VIOLA', value: 'wrong' }
+                ],
+                hint: 'Pensa al calore del sole al tramonto!'
+              },
+              {
+                tag: 'Colori freddi',
+                text: 'Quale tra questi è un COLORE FREDDO (come il ghiaccio e il mare)?',
+                visual: '<div class="text-5xl">❄️🌊🧊</div>',
+                options: [
+                  { label: '🔵 BLU', value: 'correct' },
+                  { label: '🔴 ROSSO', value: 'wrong' },
+                  { label: '🟡 GIALLO', value: 'wrong' },
+                  { label: '🟠 ARANCIONE', value: 'wrong' }
+                ],
+                hint: 'Pensa a un lago di montagna in inverno!'
+              },
+              {
+                tag: 'Colori caldi',
+                text: 'Che colori usi per disegnare un bel falò caldo sull’isola?',
+                visual: '<div class="text-5xl">🔥</div>',
+                options: [
+                  { label: 'Rosso, arancione e giallo', value: 'correct' },
+                  { label: 'Blu, azzurro e viola', value: 'wrong' },
+                  { label: 'Verde scuro e nero', value: 'wrong' },
+                  { label: 'Grigio e bianco', value: 'wrong' }
+                ],
+                hint: 'Servono proprio i colori del caldo!'
+              }
+            ]
+          },
+          {
+            id: 3,
+            title: 'Forme Geometriche nell’Arte',
+            icon: '🔺',
+            questions: [
+              {
+                tag: 'Forme sull’isola',
+                text: 'La chioma di questo pino a quale forma geometrica assomiglia?',
+                visual: `
+                  <svg viewBox="0 0 120 120" class="w-28 h-28 drop-shadow-md">
+                    <rect x="48" y="84" width="24" height="28" rx="4" fill="#7f4f24"/>
+                    <polygon points="60,12 104,86 16,86" fill="#2d6a4f" stroke="#1b4332" stroke-width="4" stroke-linejoin="round"/>
+                  </svg>
+                `,
+                options: [
+                  { label: '🔺 TRIANGOLO', value: 'correct' },
+                  { label: '⬛ QUADRATO', value: 'wrong' },
+                  { label: '⚪ CERCHIO', value: 'wrong' },
+                  { label: '▬ RETTANGOLO', value: 'wrong' }
+                ],
+                hint: 'È il colore delle foglie e del prato dell’isola!'
+              },
+              {
+                tag: 'Forme',
+                text: 'Il sole nel tuo disegno ha la forma di un...',
+                visual: '<div class="text-6xl">☀️</div>',
+                options: [
+                  { label: '⚪ CERCHIO', value: 'correct' },
+                  { label: '⬛ QUADRATO', value: 'wrong' },
+                  { label: '🔺 TRIANGOLO', value: 'wrong' },
+                  { label: '▬ RETTANGOLO', value: 'wrong' }
+                ],
+                hint: 'È rotondo e non ha spigoli!'
+              },
+              {
+                tag: 'Forme',
+                text: 'Una finestra con 4 lati tutti uguali ha la forma di un...',
+                visual: '<div class="w-20 h-20 bg-sky-200 border-4 border-amber-700 rounded-md shadow"></div>',
+                options: [
+                  { label: '⬛ QUADRATO', value: 'correct' },
+                  { label: '🔺 TRIANGOLO', value: 'wrong' },
+                  { label: '⚪ CERCHIO', value: 'wrong' },
+                  { label: '⭐ STELLA', value: 'wrong' }
+                ],
+                hint: 'Ha 4 lati uguali e 4 angoli dritti!'
+              }
+            ]
+          },
+          {
+            id: 4,
+            title: 'Mescola i Colori',
+            icon: '🧪',
+            questions: [
+              {
+                tag: 'Mescola i colori',
+                text: 'Quale colore nasce se mescoli GIALLO e BLU?',
+                visual: `
+                  <div class="flex items-center justify-center gap-3 text-3xl font-black">
+                    <span class="w-14 h-14 rounded-full bg-yellow-400 border-4 border-white shadow-md inline-block"></span>
+                    <span>+</span>
+                    <span class="w-14 h-14 rounded-full bg-blue-500 border-4 border-white shadow-md inline-block"></span>
+                    <span>=</span>
+                    <span class="w-14 h-14 rounded-full bg-stone-200 border-4 border-dashed border-stone-400 flex items-center justify-center">?</span>
+                  </div>
+                `,
+                options: [
+                  { label: '🟢 VERDE', value: 'correct' },
+                  { label: '🟠 ARANCIONE', value: 'wrong' },
+                  { label: '🟣 VIOLA', value: 'wrong' },
+                  { label: '🩷 ROSA', value: 'wrong' }
+                ],
+                hint: 'È il colore delle foglie e del prato del bosco!'
+              },
+              {
+                tag: 'Mescola i colori',
+                text: 'Quale colore nasce se mescoli ROSSO e GIALLO?',
+                visual: `
+                  <div class="flex items-center justify-center gap-3 text-3xl font-black">
+                    <span class="w-14 h-14 rounded-full bg-red-500 border-4 border-white shadow-md inline-block"></span>
+                    <span>+</span>
+                    <span class="w-14 h-14 rounded-full bg-yellow-400 border-4 border-white shadow-md inline-block"></span>
+                    <span>=</span>
+                    <span class="w-14 h-14 rounded-full bg-stone-200 border-4 border-dashed border-stone-400 flex items-center justify-center">?</span>
+                  </div>
+                `,
+                options: [
+                  { label: '🟠 ARANCIONE', value: 'correct' },
+                  { label: '🟢 VERDE', value: 'wrong' },
+                  { label: '🟣 VIOLA', value: 'wrong' },
+                  { label: '🔵 BLU', value: 'wrong' }
+                ],
+                hint: 'È il colore delle carote e delle zucche!'
+              },
+              {
+                tag: 'Mescola i colori',
+                text: 'Quale colore nasce se mescoli ROSSO e BLU?',
+                visual: `
+                  <div class="flex items-center justify-center gap-3 text-3xl font-black">
+                    <span class="w-14 h-14 rounded-full bg-red-500 border-4 border-white shadow-md inline-block"></span>
+                    <span>+</span>
+                    <span class="w-14 h-14 rounded-full bg-blue-500 border-4 border-white shadow-md inline-block"></span>
+                    <span>=</span>
+                    <span class="w-14 h-14 rounded-full bg-stone-200 border-4 border-dashed border-stone-400 flex items-center justify-center">?</span>
+                  </div>
+                `,
+                options: [
+                  { label: '🟣 VIOLA', value: 'correct' },
+                  { label: '🟢 VERDE', value: 'wrong' },
+                  { label: '🟠 ARANCIONE', value: 'wrong' },
+                  { label: '🟡 GIALLO', value: 'wrong' }
+                ],
+                hint: 'È il colore della lavanda e di alcuni fiori!'
+              }
+            ]
+          },
+          {
+            id: 5,
+            title: 'Simmetrie e Contrasti Visivi',
+            icon: '📏',
+            questions: [
+              {
+                tag: 'Linee: Orizzontale o Verticale?',
+                text: 'Osserva la linea disegnata qui sotto: è ORIZZONTALE o VERTICALE?',
+                visual: `
+                  <div class="w-full max-w-sm bg-[#F4F8F8] border-3 border-teal-300 rounded-2xl px-6 py-6 flex items-center justify-center shadow-inner">
+                    <svg viewBox="0 0 320 48" class="w-full h-12" aria-label="Linea dritta orizzontale">
+                      <line x1="20" y1="24" x2="300" y2="24" stroke="#27646E" stroke-width="10" stroke-linecap="round" />
+                    </svg>
+                  </div>
+                `,
+                options: [
+                  { label: 'ORIZZONTALE', value: 'correct' },
+                  { label: 'VERTICALE', value: 'wrong' }
+                ],
+                hint: 'La linea orizzontale sta sdraiata come l’orizzonte del mare, quella verticale sta in piedi come un albero!'
+              },
+              {
+                tag: 'Contrasto chiaro / scuro',
+                text: 'Per rendere più CHIARO un colore blu, quale colore aggiungiamo?',
+                visual: '<div class="flex items-center gap-2"><span class="w-12 h-12 rounded-full bg-blue-700 border-2 border-white shadow"></span><span>+</span><span class="text-3xl font-black">?</span><span>=</span><span class="w-12 h-12 rounded-full bg-sky-200 border-2 border-white shadow"></span></div>',
+                options: [
+                  { label: '⚪ BIANCO', value: 'correct' },
+                  { label: '⚫ NERO', value: 'wrong' },
+                  { label: '🟤 MARRONE', value: 'wrong' },
+                  { label: '🟢 VERDE', value: 'wrong' }
+                ],
+                hint: 'Il bianco schiarisce tutti i colori!'
+              },
+              {
+                tag: 'Dentro / Fuori',
+                text: 'Dove si trova il pesciolino nella boccia?',
+                visual: '<div class="relative w-28 h-28 rounded-full bg-sky-100 border-4 border-sky-400 flex items-center justify-center text-5xl shadow-inner">🐟</div>',
+                options: [
+                  { label: 'DENTRO la boccia', value: 'correct' },
+                  { label: 'FUORI dalla boccia', value: 'wrong' }
+                ],
+                hint: 'Guarda se è circondato dall’acqua azzurra!'
+              }
+            ]
+          }
+        ]
+      }
+    ];
+
+    /* =========================================================================
+       1B. DEFINIZIONE DEI 5 GIOCHI BONUS PONTE (PURO SVAGO)
+       ========================================================================= */
+    const BONUS_GAMES = [
+      {
+        id: 'word',
+        afterSubjectId: 'italiano',
+        title: 'Indovina la Parola',
+        subtitle: 'Ponte dopo Italiano • Fiore a 6 petali',
+        icon: '🌸',
+        colorClass: 'from-rose-300 to-pink-500',
+        borderClass: 'border-rose-300'
+      },
+      {
+        id: 'memory',
+        afterSubjectId: 'matematica',
+        title: 'Memory delle Coppie',
+        subtitle: 'Ponte dopo Matematica • 6 coppie da trovare',
+        icon: '🃏',
+        colorClass: 'from-sky-300 to-cyan-500',
+        borderClass: 'border-sky-300'
+      },
+      {
+        id: 'tris',
+        afterSubjectId: 'logica',
+        title: 'Tris dell’Isola',
+        subtitle: 'Ponte dopo Logica • Sfida il Gufo o un amico',
+        icon: '⭕',
+        colorClass: 'from-violet-300 to-indigo-500',
+        borderClass: 'border-violet-300'
+      },
+      {
+        id: 'xylophone',
+        afterSubjectId: 'musica',
+        title: 'Xilofono Colorato',
+        subtitle: 'Ponte dopo Musica • Suona la scala di Do',
+        icon: '🎼',
+        colorClass: 'from-amber-300 to-orange-500',
+        borderClass: 'border-amber-300'
+      },
+      {
+        id: 'canvas',
+        afterSubjectId: 'arte',
+        title: 'Lavagna Magica',
+        subtitle: 'Premio Finale dopo Arte • Disegno libero',
+        icon: '🖌️',
+        colorClass: 'from-fuchsia-300 to-purple-500',
+        borderClass: 'border-pink-300'
+      }
+    ];
+
+    // Timer e stato corrente dei mini-giochi
+    let activeTimers = [];
+    let currentBonusId = null;
+    let toastTimeout = null;
+
+    function clearBonusTimers() {
+      activeTimers.forEach((t) => clearTimeout(t));
+      activeTimers = [];
+    }
+
+    function showToast(msg) {
+      const toast = document.getElementById('toast-message');
+      if (!toast) return;
+      toast.textContent = msg;
+      toast.classList.remove('hidden');
+      if (toastTimeout) clearTimeout(toastTimeout);
+      toastTimeout = setTimeout(() => {
+        toast.classList.add('hidden');
+      }, 2800);
+    }
+
+    // Stato progressi salvato in localStorage
+    function createDefaultProgress() {
+      const p = {};
+      SUBJECTS.forEach((s) => {
+        p[s.id] = {
+          unlockedUpTo: 1, // Il Livello 1 di ogni materia è sempre aperto fin dall'inizio!
+          stars: { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0 }
+        };
+      });
+      return p;
+    }
+
+    let progress = createDefaultProgress();
+
+    // Stato sessione corrente
+    let currentSubject = null;
+    let currentLevel = null;
+    let currentQuestionIndex = 0;
+    let mistakesInCurrentLevel = 0;
+    let isLockedClick = false;
+
+    /* =========================================================================
+       2. SALVATAGGIO / CARICAMENTO LOCALSTORAGE
+       ========================================================================= */
+    function loadProgress() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          const def = createDefaultProgress();
+          SUBJECTS.forEach((s) => {
+            if (parsed[s.id]) {
+              def[s.id] = {
+                unlockedUpTo: Math.max(1, parsed[s.id].unlockedUpTo || 1),
+                stars: {
+                  1: parsed[s.id].stars?.[1] || 0,
+                  2: parsed[s.id].stars?.[2] || 0,
+                  3: parsed[s.id].stars?.[3] || 0,
+                  4: parsed[s.id].stars?.[4] || 0,
+                  5: parsed[s.id].stars?.[5] || 0
+                }
+              };
+            }
+          });
+          progress = def;
+        }
+      } catch (e) {
+        console.warn('Impossibile leggere localStorage:', e);
+      }
+    }
+
+    function saveProgress() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(progress));
+      } catch (e) {
+        console.warn('Impossibile salvare in localStorage:', e);
+      }
+    }
+
+    function getSubjectStats(subjectId) {
+      const sp = progress[subjectId];
+      const completed = [1, 2, 3, 4, 5].filter((lvlId) => (sp.stars[lvlId] || 0) > 0).length;
+      const stars = Object.values(sp.stars).reduce((acc, v) => acc + v, 0);
+      const hasTreasure = completed === 5;
+      return { completed, stars, hasTreasure };
+    }
+
+    /* =========================================================================
+       3. WEB AUDIO API (FEEDBACK SONORO E SUONI MUSICALI REALI)
+       ========================================================================= */
+    function getAudioCtx() {
+      if (!audioCtx) {
+        const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+        audioCtx = new AudioContextClass();
+      }
+      if (audioCtx.state === 'suspended') {
+        audioCtx.resume();
+      }
+      return audioCtx;
+    }
+
+    function toggleAudio() {
+      soundEnabled = !soundEnabled;
+      document.getElementById('audio-icon').textContent = soundEnabled ? '🔊' : '🔇';
+      document.getElementById('audio-label').textContent = soundEnabled ? 'Suoni ON' : 'Suoni OFF';
+      updateXylophoneSoundWarning();
+      if (soundEnabled) playClickSound();
+    }
+
+    function playTone(freq, duration = 0.25, type = 'sine', startDelay = 0, gainVal = 0.2) {
+      if (!soundEnabled) return;
+      try {
+        const ctx = getAudioCtx();
+        const now = ctx.currentTime + startDelay;
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, now);
+        gain.gain.setValueAtTime(0.001, now);
+        gain.gain.exponentialRampToValueAtTime(gainVal, now + 0.02);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(now);
+        osc.stop(now + duration + 0.05);
+      } catch (e) {
+        console.warn('Audio non disponibile:', e);
+      }
+    }
+
+    function playClickSound() {
+      playTone(520, 0.08, 'triangle', 0, 0.12);
+    }
+
+    function playCorrectSound() {
+      playTone(523.25, 0.14, 'triangle', 0, 0.18);   // Do
+      playTone(659.25, 0.14, 'triangle', 0.1, 0.18); // Mi
+      playTone(783.99, 0.28, 'triangle', 0.2, 0.22); // Sol
+    }
+
+    function playWrongSound() {
+      playTone(260, 0.16, 'sine', 0, 0.15);
+      playTone(220, 0.22, 'sine', 0.12, 0.12);
+    }
+
+    function playWinFanfare() {
+      playTone(523.25, 0.16, 'triangle', 0, 0.2);
+      playTone(659.25, 0.16, 'triangle', 0.12, 0.2);
+      playTone(783.99, 0.16, 'triangle', 0.24, 0.2);
+      playTone(1046.5, 0.45, 'triangle', 0.36, 0.24);
+    }
+
+    // Demo musicali
+    function playPitchDemo(freq1 = 261.63, freq2 = 587.33) {
+      playTone(freq1, 0.45, 'triangle', 0, 0.24);
+      playTone(freq2, 0.55, 'triangle', 0.65, 0.24);
+    }
+
+    function playRhythmDemo(beats) {
+      for (let i = 0; i < beats; i++) {
+        playTone(180, 0.11, 'sine', i * 0.45, 0.3);
+        playTone(320, 0.06, 'triangle', i * 0.45, 0.18);
+      }
+    }
+
+    function playDurationDemo(mode) {
+      if (mode === 'long') {
+        playTone(440, 1.35, 'triangle', 0, 0.22);
+      } else {
+        playTone(440, 0.16, 'triangle', 0, 0.22);
+      }
+    }
+
+    function playMelodyDemo(freqs) {
+      freqs.forEach((f, idx) => {
+        playTone(f, 0.32, 'triangle', idx * 0.38, 0.22);
+      });
+    }
+
+    function playShortLongPattern() {
+      playTone(440, 0.15, 'triangle', 0, 0.22);
+      playTone(440, 0.15, 'triangle', 0.32, 0.22);
+      playTone(440, 1.0, 'triangle', 0.68, 0.24);
+    }
+
+    /* =========================================================================
+       4. CORIANDOLI FESTOSI (CANVAS)
+       ========================================================================= */
+    let confettiParticles = [];
+    let confettiAnimId = null;
+
+    function launchConfetti(count = 70) {
+      const canvas = document.getElementById('confetti-canvas');
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+      const colors = ['#f4c430', '#52b788', '#ff6b6b', '#4cc9f0', '#f72585', '#ffffff'];
+
+      for (let i = 0; i < count; i++) {
+        confettiParticles.push({
+          x: canvas.width * (0.2 + Math.random() * 0.6),
+          y: canvas.height * 0.25 + Math.random() * 40,
+          vx: (Math.random() - 0.5) * 10,
+          vy: -Math.random() * 10 - 4,
+          size: Math.random() * 9 + 6,
+          color: colors[Math.floor(Math.random() * colors.length)],
+          rotation: Math.random() * 360,
+          rotSpeed: (Math.random() - 0.5) * 12,
+          life: 100 + Math.random() * 50
+        });
+      }
+      if (!confettiAnimId) animateConfetti();
+    }
+
+    function animateConfetti() {
+      const canvas = document.getElementById('confetti-canvas');
+      const ctx = canvas.getContext('2d');
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+      confettiParticles.forEach((p) => {
+        p.x += p.vx;
+        p.y += p.vy;
+        p.vy += 0.28;
+        p.rotation += p.rotSpeed;
+        p.life -= 1;
+
+        ctx.save();
+        ctx.translate(p.x, p.y);
+        ctx.rotate((p.rotation * Math.PI) / 180);
+        ctx.fillStyle = p.color;
+        ctx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size * 0.65);
+        ctx.restore();
+      });
+
+      confettiParticles = confettiParticles.filter((p) => p.life > 0 && p.y < canvas.height + 40);
+
+      if (confettiParticles.length > 0) {
+        confettiAnimId = requestAnimationFrame(animateConfetti);
+      } else {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        confettiAnimId = null;
+      }
+    }
+
+    /* =========================================================================
+       5. NAVIGAZIONE E RENDER SCHERMATE
+       ========================================================================= */
+    function updateHeaderStats() {
+      let totalStars = 0;
+      let totalTreasures = 0;
+      SUBJECTS.forEach((s) => {
+        const st = getSubjectStats(s.id);
+        totalStars += st.stars;
+        if (st.hasTreasure) totalTreasures++;
+      });
+      document.getElementById('total-stars').textContent = `${totalStars}/75`;
+      document.getElementById('badges-count').textContent = `${totalTreasures} / 5`;
+    }
+
+    function showScreen(screenName) {
+      clearBonusTimers();
+      document.getElementById('screen-map').classList.toggle('hidden', screenName !== 'map');
+      document.getElementById('screen-subject').classList.toggle('hidden', screenName !== 'subject');
+      document.getElementById('screen-game').classList.toggle('hidden', screenName !== 'game');
+      document.getElementById('screen-complete').classList.toggle('hidden', screenName !== 'complete');
+      document.getElementById('screen-bonus').classList.toggle('hidden', screenName !== 'bonus');
+
+      if (screenName === 'map') renderMainMap();
+      if (screenName === 'subject' && currentSubject) renderSubjectMap(currentSubject.id);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    // Mappa principale con le 5 materie sempre aperte e i 5 giochi bonus ponte
+    function renderMainMap() {
+      updateHeaderStats();
+      const grid = document.getElementById('subjects-grid');
+      grid.innerHTML = '';
+
+      SUBJECTS.forEach((subj, idx) => {
+        const stats = getSubjectStats(subj.id);
+        const bonus = BONUS_GAMES.find((b) => b.afterSubjectId === subj.id);
+
+        // Card Materia (sempre accessibile)
+        const card = document.createElement('button');
+        card.type = 'button';
+        card.className = `level-node unlocked cursor-pointer w-full sm:w-[420px] bg-white/95 rounded-3xl p-4 border-4 ${subj.borderClass} shadow-[0_8px_0_rgba(27,67,50,0.2)] flex items-center gap-4 text-left`;
+        card.onclick = () => {
+          playClickSound();
+          openSubject(subj.id);
+        };
+
+        card.innerHTML = `
+          <div class="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl bg-gradient-to-br ${subj.colorClass} flex items-center justify-center text-3xl sm:text-4xl text-white shadow-md shrink-0 border-3 border-white relative">
+            ${subj.icon}
+            ${stats.hasTreasure ? '<span class="absolute -top-2 -right-2 text-2xl">👑</span>' : ''}
+          </div>
+          <div class="flex-1 min-w-0">
+            <div class="text-xs font-black uppercase tracking-wider text-emerald-700">${subj.name}</div>
+            <div class="text-base sm:text-lg font-black text-emerald-950 truncate">${subj.areaTitle}</div>
+            <div class="flex flex-wrap items-center gap-2 mt-1.5">
+              <span class="text-xs font-black bg-emerald-100 text-emerald-900 border border-emerald-300 px-2.5 py-0.5 rounded-full">
+                ${stats.completed}/5 livelli
+              </span>
+              <span class="text-xs font-black bg-amber-100 text-amber-900 border border-amber-300 px-2.5 py-0.5 rounded-full">
+                ⭐ ${stats.stars}/15
+              </span>
+            </div>
+          </div>
+          <div class="text-2xl text-emerald-700 font-black">➜</div>
+        `;
+        grid.appendChild(card);
+
+        // Connettore verticale a sassolini
+        if (bonus) {
+          const stones1 = document.createElement('div');
+          stones1.className = 'flex flex-col items-center gap-1.5 py-1 pointer-events-none';
+          stones1.innerHTML = `
+            <span class="w-3 h-3 rounded-full bg-amber-200/90 border border-amber-400"></span>
+            <span class="w-2.5 h-2.5 rounded-full bg-amber-300/90 border border-amber-500"></span>
+          `;
+          grid.appendChild(stones1);
+
+          // Card Gioco Bonus Ponte
+          const isUnlocked = stats.hasTreasure;
+          const missing = 5 - stats.completed;
+          const bonusBtn = document.createElement('button');
+          bonusBtn.type = 'button';
+          bonusBtn.className = `level-node ${isUnlocked ? 'unlocked cursor-pointer bg-gradient-to-r from-amber-50 to-yellow-100' : 'locked cursor-pointer bg-stone-100/95'} w-full sm:w-[340px] rounded-2xl px-4 py-3 border-3 ${isUnlocked ? bonus.borderClass : 'border-dashed border-stone-400'} shadow-md flex items-center gap-3 text-left`;
+          bonusBtn.onclick = () => {
+            if (isUnlocked) {
+              playClickSound();
+              openBonusGame(bonus.id);
+            } else {
+              playWrongSound();
+              showToast(`Completa ancora ${missing} ${missing === 1 ? 'livello' : 'livelli'} di ${subj.name} per sbloccare "${bonus.title}"! 🔒`);
+            }
+          };
+
+          bonusBtn.innerHTML = `
+            <div class="w-12 h-12 rounded-xl bg-gradient-to-br ${isUnlocked ? bonus.colorClass : 'from-stone-400 to-stone-500'} flex items-center justify-center text-2xl text-white shadow shrink-0 border-2 border-white">
+              ${isUnlocked ? bonus.icon : '🔒'}
+            </div>
+            <div class="flex-1 min-w-0">
+              <div class="text-[11px] font-black uppercase tracking-wider ${isUnlocked ? 'text-amber-700' : 'text-stone-500'}">
+                ${isUnlocked ? '🎮 Bonus Sbloccato' : 'Gioco Bonus'}
+              </div>
+              <div class="text-sm sm:text-base font-black ${isUnlocked ? 'text-amber-950' : 'text-stone-700'} truncate">${bonus.title}</div>
+              <div class="text-[11px] font-bold ${isUnlocked ? 'text-amber-800/90' : 'text-stone-500'} truncate">
+                ${isUnlocked ? bonus.subtitle : `Mancano ${missing} livelli di ${subj.name}`}
+              </div>
+            </div>
+            <div class="text-lg font-black ${isUnlocked ? 'text-amber-700' : 'text-stone-400'}">${isUnlocked ? '▶️' : ''}</div>
+          `;
+          grid.appendChild(bonusBtn);
+
+          if (idx < SUBJECTS.length - 1) {
+            const stones2 = document.createElement('div');
+            stones2.className = 'flex flex-col items-center gap-1.5 py-1 pointer-events-none';
+            stones2.innerHTML = `
+              <span class="w-2.5 h-2.5 rounded-full bg-amber-300/90 border border-amber-500"></span>
+              <span class="w-3 h-3 rounded-full bg-amber-200/90 border border-amber-400"></span>
+            `;
+            grid.appendChild(stones2);
+          }
+        }
+      });
+
+      // Render Bacheca dei Tesori delle Materie
+      const board = document.getElementById('treasures-board');
+      board.innerHTML = '';
+      SUBJECTS.forEach((subj) => {
+        const stats = getSubjectStats(subj.id);
+        const item = document.createElement('div');
+        item.className = `rounded-2xl p-3 text-center border-2 flex flex-col items-center justify-center gap-1 transition-all ${
+          stats.hasTreasure
+            ? 'bg-gradient-to-b from-amber-50 to-yellow-100 border-amber-400 shadow-sm'
+            : 'bg-stone-100 border-dashed border-stone-300 opacity-70'
+        }`;
+        item.innerHTML = `
+          <div class="text-3xl sm:text-4xl ${stats.hasTreasure ? 'animate-float' : 'grayscale'}">${stats.hasTreasure ? subj.treasure.icon : '❓'}</div>
+          <div class="text-xs font-black ${stats.hasTreasure ? 'text-amber-900' : 'text-stone-600'} leading-tight">
+            ${stats.hasTreasure ? subj.treasure.name : subj.name}
+          </div>
+          <div class="text-[11px] font-bold text-stone-500">${stats.completed}/5</div>
+        `;
+        board.appendChild(item);
+      });
+    }
+
+    function openSubject(subjectId) {
+      currentSubject = SUBJECTS.find((s) => s.id === subjectId);
+      if (!currentSubject) return;
+      renderSubjectMap(subjectId);
+      showScreen('subject');
+    }
+
+    function backToCurrentSubject() {
+      playClickSound();
+      if (currentSubject) {
+        renderSubjectMap(currentSubject.id);
+        showScreen('subject');
+      } else {
+        showScreen('map');
+      }
+    }
+
+    // Sotto-mappa dedicata della materia (5 livelli)
+    function renderSubjectMap(subjectId) {
+      const subj = SUBJECTS.find((s) => s.id === subjectId);
+      if (!subj) return;
+      const sp = progress[subjectId];
+      const stats = getSubjectStats(subjectId);
+
+      const headerIcon = document.getElementById('subject-header-icon');
+      headerIcon.className = `w-12 h-12 rounded-2xl bg-gradient-to-br ${subj.colorClass} flex items-center justify-center text-3xl text-white shadow-md border-2 border-white`;
+      headerIcon.textContent = subj.icon;
+
+      document.getElementById('subject-header-title').textContent = subj.name;
+      document.getElementById('subject-header-subtitle').textContent = subj.areaTitle;
+      document.getElementById('subject-header-progress').textContent = `${stats.completed}/5 completati`;
+      document.getElementById('subject-header-stars').textContent = `⭐ ${stats.stars}/15`;
+
+      const grid = document.getElementById('subject-levels-grid');
+      grid.innerHTML = '';
+
+      subj.levels.forEach((lvl) => {
+        const isUnlocked = lvl.id <= sp.unlockedUpTo;
+        const starsEarned = sp.stars[lvl.id] || 0;
+        const starsHTML = [1, 2, 3]
+          .map((n) => `<span class="text-lg">${n <= starsEarned ? '⭐' : '☆'}</span>`)
+          .join('');
+
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = `level-node ${isUnlocked ? 'unlocked cursor-pointer' : 'locked cursor-not-allowed'} w-full bg-white/95 rounded-3xl p-4 border-4 ${isUnlocked ? subj.borderClass : 'border-stone-300'} shadow-[0_7px_0_rgba(27,67,50,0.18)] flex items-center gap-4 text-left`;
+
+        btn.onclick = () => {
+          if (isUnlocked) {
+            playClickSound();
+            startLevel(subj.id, lvl.id);
+          } else {
+            playWrongSound();
+          }
+        };
+
+        btn.innerHTML = `
+          <div class="w-14 h-14 sm:w-16 sm:h-16 rounded-2xl bg-gradient-to-br ${isUnlocked ? subj.colorClass : 'from-stone-400 to-stone-500'} flex items-center justify-center text-2xl sm:text-3xl text-white shadow-md shrink-0 border-2 border-white relative">
+            ${isUnlocked ? lvl.icon : '🔒'}
+            <span class="absolute -top-2 -left-2 w-6 h-6 rounded-full bg-amber-300 border-2 border-white text-amber-950 font-black text-xs flex items-center justify-center shadow">
+              ${lvl.id}
+            </span>
+          </div>
+          <div class="flex-1 min-w-0">
+            <div class="text-xs font-black uppercase tracking-wider text-emerald-700">Livello ${lvl.id}</div>
+            <div class="text-base font-black text-emerald-950 leading-snug">${lvl.title}</div>
+            <div class="flex items-center gap-2 mt-1">
+              <div class="flex items-center">${starsHTML}</div>
+              ${!isUnlocked ? '<span class="text-xs font-bold text-stone-500">Bloccato</span>' : starsEarned > 0 ? '<span class="text-xs font-extrabold text-emerald-600">Completato!</span>' : '<span class="text-xs font-extrabold text-amber-600">Gioca!</span>'}
+            </div>
+          </div>
+        `;
+        grid.appendChild(btn);
+      });
+
+      // Banner Tesoro della Materia
+      const banner = document.getElementById('subject-treasure-banner');
+      const bonusForSubj = BONUS_GAMES.find((b) => b.afterSubjectId === subj.id);
+      banner.innerHTML = `
+        <div class="flex flex-wrap items-center justify-between gap-3 w-full">
+          <div class="flex items-center gap-3 sm:gap-4">
+            <div class="text-4xl sm:text-5xl ${stats.hasTreasure ? 'animate-float' : 'grayscale opacity-70'}">${subj.treasure.icon}</div>
+            <div>
+              <div class="text-xs font-black uppercase tracking-wider text-amber-700">
+                ${stats.hasTreasure ? 'Tesoro Sbloccato!' : 'Tesoro della Materia'}
+              </div>
+              <div class="text-lg font-black text-amber-950">${subj.treasure.name}</div>
+              <div class="text-xs sm:text-sm font-bold text-amber-800/90">
+                ${stats.hasTreasure ? subj.treasure.desc : `Completa tutti e 5 i livelli di ${subj.name} per sbloccarlo!`}
+              </div>
+            </div>
+          </div>
+          <div class="flex items-center gap-2 shrink-0">
+            ${stats.hasTreasure && bonusForSubj ? `
+              <button onclick="openBonusGame('${bonusForSubj.id}')" class="btn-3d btn-gold rounded-2xl px-4 py-2 font-black text-sm">
+                🎮 Gioca al Bonus!
+              </button>
+            ` : `
+              <div class="text-sm font-black px-3 py-1.5 rounded-2xl bg-stone-200 text-stone-600">
+                ${stats.completed}/5
+              </div>
+            `}
+          </div>
+        </div>
+      `;
+    }
+
+    /* =========================================================================
+       6. LOGICA DI GIOCO DEI LIVELLI
+       ========================================================================= */
+    function startLevel(subjectId, levelId) {
+      currentSubject = SUBJECTS.find((s) => s.id === subjectId);
+      currentLevel = currentSubject.levels.find((l) => l.id === levelId);
+      currentQuestionIndex = 0;
+      mistakesInCurrentLevel = 0;
+      isLockedClick = false;
+      showScreen('game');
+      renderQuestion();
+    }
+
+    function renderQuestion() {
+      const q = currentLevel.questions[currentQuestionIndex];
+      const total = currentLevel.questions.length;
+
+      document.getElementById('game-level-title').textContent = `${currentSubject.icon} ${currentSubject.name} • Liv. ${currentLevel.id}`;
+      document.getElementById('game-step-text').textContent = `${currentQuestionIndex + 1} / ${total}`;
+      document.getElementById('game-progress-bar').style.width = `${((currentQuestionIndex + 1) / total) * 100}%`;
+
+      document.getElementById('question-badge').textContent = q.tag;
+      document.getElementById('question-text').textContent = q.text;
+      document.getElementById('question-visual').innerHTML = q.visual || '';
+
+      const fb = document.getElementById('feedback-text');
+      fb.className = 'text-center font-extrabold text-base sm:text-lg px-4 py-2 rounded-2xl transition-all opacity-0';
+      fb.textContent = '';
+
+      const shuffled = [...q.options].sort(() => Math.random() - 0.5);
+      const container = document.getElementById('options-container');
+      container.innerHTML = '';
+
+      shuffled.forEach((opt) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'btn-3d btn-option rounded-2xl py-4 px-5 text-lg sm:text-xl font-black flex items-center justify-center text-center min-h-[72px]';
+        btn.textContent = opt.label;
+        btn.onclick = () => handleAnswer(btn, opt.value === 'correct', q.hint);
+        container.appendChild(btn);
+      });
+    }
+
+    function handleAnswer(btn, isCorrect, hint) {
+      if (isLockedClick) return;
+      const fb = document.getElementById('feedback-text');
+
+      if (isCorrect) {
+        isLockedClick = true;
+        btn.classList.add('correct');
+        playCorrectSound();
+        launchConfetti(26);
+
+        fb.textContent = '🎉 Fantastico! Risposta esatta!';
+        fb.className = 'text-center font-black text-base sm:text-lg px-5 py-2.5 rounded-2xl bg-emerald-100 text-emerald-900 border-2 border-emerald-400 opacity-100 transition-all';
+
+        setTimeout(() => {
+          currentQuestionIndex++;
+          isLockedClick = false;
+          if (currentQuestionIndex < currentLevel.questions.length) {
+            renderQuestion();
+          } else {
+            finishLevel();
+          }
+        }, 1050);
+      } else {
+        mistakesInCurrentLevel++;
+        btn.classList.add('wrong');
+        playWrongSound();
+
+        fb.textContent = `💡 Quasi! ${hint}`;
+        fb.className = 'text-center font-extrabold text-sm sm:text-base px-5 py-2.5 rounded-2xl bg-amber-100 text-amber-900 border-2 border-amber-400 opacity-100 transition-all';
+
+        setTimeout(() => {
+          btn.classList.remove('wrong');
+        }, 550);
+      }
+    }
+
+    function finishLevel() {
+      const sp = progress[currentSubject.id];
+
+      // Calcola stelle (sempre almeno 1 stella!)
+      let stars = 3;
+      if (mistakesInCurrentLevel >= 3) stars = 1;
+      else if (mistakesInCurrentLevel >= 1) stars = 2;
+
+      if (stars > (sp.stars[currentLevel.id] || 0)) {
+        sp.stars[currentLevel.id] = stars;
+      }
+
+      // Sblocca il livello successivo della STESSA materia
+      if (currentLevel.id < 5 && sp.unlockedUpTo <= currentLevel.id) {
+        sp.unlockedUpTo = currentLevel.id + 1;
+      }
+
+      saveProgress();
+      updateHeaderStats();
+
+      const stats = getSubjectStats(currentSubject.id);
+
+      document.getElementById('complete-subtitle').textContent = `Hai completato "${currentLevel.title}" (${currentSubject.name})!`;
+      document.getElementById('complete-stars').innerHTML = [1, 2, 3]
+        .map((n) => `<span>${n <= stars ? '⭐' : '☆'}</span>`)
+        .join('');
+
+      if (stats.hasTreasure && currentLevel.id === 5) {
+        document.getElementById('complete-reward-tag').textContent = 'Tesoro della Materia Sbloccato!';
+        document.getElementById('complete-badge-icon').innerHTML = currentSubject.treasure.icon;
+        document.getElementById('complete-badge-name').textContent = currentSubject.treasure.name;
+        document.getElementById('complete-badge-desc').textContent = currentSubject.treasure.desc;
+      } else {
+        document.getElementById('complete-reward-tag').textContent = 'Avanzamento';
+        document.getElementById('complete-badge-icon').innerHTML = currentLevel.id < 5 ? '🔓' : currentSubject.treasure.icon;
+        document.getElementById('complete-badge-name').textContent = currentLevel.id < 5 ? `Livello ${currentLevel.id + 1} Sbloccato!` : currentSubject.treasure.name;
+        document.getElementById('complete-badge-desc').textContent = currentLevel.id < 5
+          ? `Progresso in ${currentSubject.name}: ${stats.completed}/5 livelli completati.`
+          : `Hai completato ${stats.completed}/5 livelli in ${currentSubject.name}!`;
+      }
+
+      const nextBtn = document.getElementById('btn-next-level');
+      const bonusCompleteBtn = document.getElementById('btn-play-bonus-complete');
+      if (currentLevel.id < 5) {
+        nextBtn.classList.remove('hidden');
+        nextBtn.textContent = `Livello ${currentLevel.id + 1} ➡️`;
+        bonusCompleteBtn.classList.add('hidden');
+      } else {
+        nextBtn.classList.add('hidden');
+        if (stats.hasTreasure) {
+          bonusCompleteBtn.classList.remove('hidden');
+        } else {
+          bonusCompleteBtn.classList.add('hidden');
+        }
+      }
+
+      showScreen('complete');
+      playWinFanfare();
+      launchConfetti(110);
+    }
+
+    function openBonusFromComplete() {
+      if (!currentSubject) return;
+      const bonus = BONUS_GAMES.find((b) => b.afterSubjectId === currentSubject.id);
+      if (bonus) openBonusGame(bonus.id);
+    }
+
+    function goToNextLevel() {
+      playClickSound();
+      if (currentSubject && currentLevel && currentLevel.id < 5) {
+        startLevel(currentSubject.id, currentLevel.id + 1);
+      } else {
+        backToCurrentSubject();
+      }
+    }
+
+    /* =========================================================================
+       7. MODALE RESET PROGRESSI (AREA GENITORI)
+       ========================================================================= */
+    function openResetModal() {
+      playClickSound();
+      document.getElementById('reset-modal').classList.remove('hidden');
+    }
+
+    function closeResetModal() {
+      playClickSound();
+      document.getElementById('reset-modal').classList.add('hidden');
+    }
+
+    function confirmResetProgress() {
+      progress = createDefaultProgress();
+      saveProgress();
+      closeResetModal();
+      currentSubject = null;
+      currentLevel = null;
+      showScreen('map');
+      playClickSound();
+    }
+
+    /* =========================================================================
+       7B. IMPLEMENTAZIONE DEI 5 GIOCHI BONUS PONTE
+       ========================================================================= */
+    function openBonusGame(bonusId) {
+      const bonus = BONUS_GAMES.find((b) => b.id === bonusId);
+      if (!bonus) return;
+      currentBonusId = bonusId;
+      document.getElementById('bonus-header-icon').textContent = bonus.icon;
+      document.getElementById('bonus-header-title').textContent = bonus.title;
+      showScreen('bonus');
+
+      if (bonusId === 'word') initWordGame();
+      else if (bonusId === 'memory') initMemoryGame();
+      else if (bonusId === 'tris') initTrisGame();
+      else if (bonusId === 'xylophone') initXylophoneGame();
+      else if (bonusId === 'canvas') initCanvasGame();
+    }
+
+    /* --- 1. INDOVINA LA PAROLA (Fiore a 6 petali) --- */
+    const WORD_LIST = [
+      { word: 'ISOLA', cat: 'Natura', emoji: '🏝️' },
+      { word: 'MARE', cat: 'Natura', emoji: '🌊' },
+      { word: 'SOLE', cat: 'Cielo', emoji: '☀️' },
+      { word: 'LUNA', cat: 'Cielo', emoji: '🌙' },
+      { word: 'FIORE', cat: 'Pianta', emoji: '🌸' },
+      { word: 'GATTO', cat: 'Animale', emoji: '🐱' },
+      { word: 'VOLPE', cat: 'Animale', emoji: '🦊' },
+      { word: 'GUFO', cat: 'Animale', emoji: '🦉' },
+      { word: 'PESCE', cat: 'Animale', emoji: '🐟' },
+      { word: 'FOGLIA', cat: 'Pianta', emoji: '🍃' },
+      { word: 'STELLA', cat: 'Cielo', emoji: '⭐' },
+      { word: 'NUVOLA', cat: 'Cielo', emoji: '☁️' },
+      { word: 'ALBERO', cat: 'Pianta', emoji: '🌳' },
+      { word: 'AMICO', cat: 'Persone', emoji: '🤝' },
+      { word: 'SABBIA', cat: 'Spiaggia', emoji: '🏖️' },
+      { word: 'BARCA', cat: 'Mare', emoji: '⛵' },
+      { word: 'PIANO', cat: 'Musica', emoji: '🎹' },
+      { word: 'NOTA', cat: 'Musica', emoji: '🎵' }
+    ];
+    const ITALIAN_LETTERS = ['A','B','C','D','E','F','G','H','I','L','M','N','O','P','Q','R','S','T','U','V','Z'];
+    let wgTarget = null;
+    let wgGuessed = new Set();
+    let wgErrors = 0;
+    let wgHintShown = false;
+
+    function initWordGame() {
+      wgTarget = WORD_LIST[Math.floor(Math.random() * WORD_LIST.length)];
+      wgGuessed = new Set();
+      wgErrors = 0;
+      wgHintShown = false;
+      renderWordGame();
+    }
+
+    function renderWordGame() {
+      const container = document.getElementById('bonus-game-container');
+      const maxErrors = 6;
+      const letters = wgTarget.word.split('');
+      const won = letters.every((ch) => wgGuessed.has(ch));
+      const lost = wgErrors >= maxErrors;
+
+      const petalColors = ['#fb7185', '#f472b6', '#facc15', '#fb923c', '#a78bfa', '#38bdf8'];
+      const petalsSVG = petalColors.map((color, idx) => {
+        const angle = idx * 60;
+        const dropped = idx < wgErrors ? 'dropped' : '';
+        return `<ellipse class="flower-petal ${dropped}" cx="100" cy="52" rx="22" ry="34" fill="${color}" stroke="#ffffff" stroke-width="3" transform="rotate(${angle} 100 95)" />`;
+      }).join('');
+
+      const wordBoxes = letters.map((ch) => {
+        const show = wgGuessed.has(ch) || lost;
+        return `<div class="w-10 h-12 sm:w-12 sm:h-14 rounded-xl border-3 ${show ? 'bg-emerald-50 border-emerald-400 text-emerald-950' : 'bg-white border-amber-300 text-transparent'} flex items-center justify-center text-2xl sm:text-3xl font-black shadow-sm">${show ? ch : '_'}</div>`;
+      }).join('');
+
+      const keyboard = ITALIAN_LETTERS.map((ch) => {
+        const used = wgGuessed.has(ch);
+        const isHit = used && wgTarget.word.includes(ch);
+        const isMiss = used && !wgTarget.word.includes(ch);
+        const cls = isHit
+          ? 'bg-emerald-500 text-white border-emerald-300'
+          : isMiss
+            ? 'bg-stone-300 text-stone-500 border-stone-300 opacity-60'
+            : 'bg-white text-emerald-950 border-emerald-300 hover:bg-emerald-50';
+        return `<button type="button" ${used || won || lost ? 'disabled' : ''} onclick="guessWordLetter('${ch}')" class="btn-3d rounded-xl border-2 font-black text-base sm:text-lg w-10 h-11 sm:w-11 sm:h-12 shadow-sm ${cls}">${ch}</button>`;
+      }).join('');
+
+      container.innerHTML = `
+        <div class="w-full max-w-xl flex flex-col items-center gap-4 text-center">
+          <div class="flex flex-wrap items-center justify-center gap-2">
+            <span class="bg-rose-100 border-2 border-rose-300 text-rose-900 px-3 py-1 rounded-full text-xs sm:text-sm font-black">Categoria: ${wgTarget.cat}</span>
+            <span class="bg-amber-100 border-2 border-amber-300 text-amber-900 px-3 py-1 rounded-full text-xs sm:text-sm font-black">Petali rimasti: ${Math.max(0, maxErrors - wgErrors)}/${maxErrors}</span>
+            <button type="button" onclick="showWordHint()" class="btn-3d bg-sky-100 hover:bg-sky-200 border-2 border-sky-300 text-sky-900 px-3 py-1 rounded-full text-xs sm:text-sm font-black">
+              ${wgHintShown ? `${wgTarget.emoji} Aiuto!` : '💡 Aiuto'}
+            </button>
+          </div>
+
+          <svg viewBox="0 0 200 180" class="w-40 h-36 sm:w-44 sm:h-40">
+            <rect x="95" y="105" width="10" height="65" rx="5" fill="#2d6a4f" />
+            <ellipse cx="78" cy="145" rx="18" ry="8" fill="#52b788" transform="rotate(-20 78 145)" />
+            <ellipse cx="122" cy="138" rx="18" ry="8" fill="#52b788" transform="rotate(20 122 138)" />
+            ${petalsSVG}
+            <circle cx="100" cy="95" r="20" fill="#facc15" stroke="#ca8a04" stroke-width="3" />
+          </svg>
+
+          <div class="flex flex-wrap justify-center gap-2">${wordBoxes}</div>
+
+          ${won ? `<div class="bg-emerald-100 border-2 border-emerald-400 text-emerald-900 px-4 py-2 rounded-2xl font-black text-base sm:text-lg">🎉 Evviva! Hai indovinato ${wgTarget.emoji} ${wgTarget.word}!</div>` : ''}
+          ${lost ? `<div class="bg-amber-100 border-2 border-amber-400 text-amber-900 px-4 py-2 rounded-2xl font-black text-base sm:text-lg">💛 Quasi! La parola era ${wgTarget.emoji} ${wgTarget.word}. Riproviamo?</div>` : ''}
+
+          <div class="flex flex-wrap justify-center gap-1.5 sm:gap-2 max-w-lg">${keyboard}</div>
+
+          <button type="button" onclick="initWordGame()" class="btn-3d btn-gold rounded-2xl px-6 py-2.5 font-black text-base mt-1">
+            🔄 Nuova parola
+          </button>
+        </div>
+      `;
+    }
+
+    function showWordHint() {
+      playClickSound();
+      wgHintShown = true;
+      renderWordGame();
+    }
+
+    function guessWordLetter(ch) {
+      if (wgGuessed.has(ch)) return;
+      wgGuessed.add(ch);
+      if (wgTarget.word.includes(ch)) {
+        playCorrectSound();
+        const won = wgTarget.word.split('').every((c) => wgGuessed.has(c));
+        if (won) {
+          playWinFanfare();
+          launchConfetti(80);
+        }
+      } else {
+        wgErrors++;
+        playWrongSound();
+      }
+      renderWordGame();
+    }
+
+    /* --- 2. MEMORY DELLE COPPIE (12 carte) --- */
+    const MEMORY_EMOJIS = ['🐬', '🦋', '🌻', '🍓', '🐢', '⭐'];
+    let memCards = [];
+    let memFlipped = [];
+    let memMatched = new Set();
+    let memMoves = 0;
+    let memLocked = false;
+
+    function initMemoryGame() {
+      const deck = [...MEMORY_EMOJIS, ...MEMORY_EMOJIS].sort(() => Math.random() - 0.5);
+      memCards = deck.map((emoji, idx) => ({ idx, emoji }));
+      memFlipped = [];
+      memMatched = new Set();
+      memMoves = 0;
+      memLocked = false;
+      renderMemoryGame();
+    }
+
+    function renderMemoryGame() {
+      const container = document.getElementById('bonus-game-container');
+      const pairsFound = memMatched.size / 2;
+      const won = pairsFound === MEMORY_EMOJIS.length;
+
+      const cardsHTML = memCards.map((c) => {
+        const isUp = memFlipped.includes(c.idx) || memMatched.has(c.idx);
+        const isDone = memMatched.has(c.idx);
+        return `
+          <button type="button" onclick="flipMemoryCard(${c.idx})" class="btn-3d h-20 sm:h-24 rounded-2xl border-3 font-black text-4xl sm:text-5xl flex items-center justify-center shadow-md ${
+            isDone
+              ? 'bg-emerald-100 border-emerald-400'
+              : isUp
+                ? 'bg-white border-sky-400'
+                : 'bg-gradient-to-br from-sky-400 to-blue-600 border-sky-200 text-white'
+          }">
+            ${isUp ? c.emoji : '❓'}
+          </button>
+        `;
+      }).join('');
+
+      container.innerHTML = `
+        <div class="w-full max-w-lg flex flex-col items-center gap-4 text-center">
+          <div class="flex flex-wrap items-center justify-center gap-3">
+            <span class="bg-sky-100 border-2 border-sky-300 text-sky-900 px-3 py-1 rounded-full text-sm font-black">Mosse: ${memMoves}</span>
+            <span class="bg-emerald-100 border-2 border-emerald-300 text-emerald-900 px-3 py-1 rounded-full text-sm font-black">Coppie: ${pairsFound}/${MEMORY_EMOJIS.length}</span>
+          </div>
+
+          <div class="grid grid-cols-3 sm:grid-cols-4 gap-3 w-full">${cardsHTML}</div>
+
+          ${won ? '<div class="bg-emerald-100 border-2 border-emerald-400 text-emerald-900 px-4 py-2 rounded-2xl font-black text-lg">🎉 Fantastico! Hai trovato tutte le coppie!</div>' : ''}
+
+          <button type="button" onclick="initMemoryGame()" class="btn-3d btn-gold rounded-2xl px-6 py-2.5 font-black text-base">
+            🔀 Mescola e rigioca
+          </button>
+        </div>
+      `;
+    }
+
+    function flipMemoryCard(idx) {
+      if (memLocked || memFlipped.includes(idx) || memMatched.has(idx)) return;
+      playClickSound();
+      memFlipped.push(idx);
+      renderMemoryGame();
+
+      if (memFlipped.length === 2) {
+        memMoves++;
+        const [a, b] = memFlipped;
+        if (memCards[a].emoji === memCards[b].emoji) {
+          memMatched.add(a);
+          memMatched.add(b);
+          memFlipped = [];
+          playCorrectSound();
+          if (memMatched.size === memCards.length) {
+            playWinFanfare();
+            launchConfetti(80);
+          }
+          renderMemoryGame();
+        } else {
+          memLocked = true;
+          const t = setTimeout(() => {
+            memFlipped = [];
+            memLocked = false;
+            renderMemoryGame();
+          }, 720);
+          activeTimers.push(t);
+        }
+      }
+    }
+
+    /* --- 3. TRIS DELL'ISOLA (🌟 vs 🦉) --- */
+    let trisBoard = Array(9).fill(null);
+    let trisTurn = '🌟';
+    let trisMode = 'ai'; // 'ai' | 'pvp'
+    let trisWinLine = [];
+    let trisWinner = null;
+
+    function initTrisGame(mode = trisMode) {
+      trisMode = mode;
+      trisBoard = Array(9).fill(null);
+      trisTurn = '🌟';
+      trisWinLine = [];
+      trisWinner = null;
+      renderTrisGame();
+    }
+
+    function checkTrisWinner(board) {
+      const lines = [
+        [0,1,2],[3,4,5],[6,7,8],
+        [0,3,6],[1,4,7],[2,5,8],
+        [0,4,8],[2,4,6]
+      ];
+      for (const line of lines) {
+        const [a, b, c] = line;
+        if (board[a] && board[a] === board[b] && board[a] === board[c]) {
+          return { winner: board[a], line };
+        }
+      }
+      if (board.every((cell) => cell !== null)) return { winner: 'draw', line: [] };
+      return null;
+    }
+
+    function renderTrisGame() {
+      const container = document.getElementById('bonus-game-container');
+      let statusText = `Tocca a ${trisTurn}`;
+      if (trisWinner === 'draw') statusText = '🤝 Pareggio! Bella partita!';
+      else if (trisWinner) statusText = `🎉 Ha vinto ${trisWinner}!`;
+
+      const cellsHTML = trisBoard.map((val, idx) => {
+        const isWinCell = trisWinLine.includes(idx);
+        return `
+          <button type="button" onclick="handleTrisMove(${idx})" class="btn-3d h-24 sm:h-28 rounded-2xl border-4 text-5xl sm:text-6xl flex items-center justify-center shadow-md ${
+            isWinCell
+              ? 'bg-amber-200 border-amber-500 animate-pop'
+              : 'bg-white border-violet-300 hover:bg-violet-50'
+          }">
+            ${val || ''}
+          </button>
+        `;
+      }).join('');
+
+      container.innerHTML = `
+        <div class="w-full max-w-sm flex flex-col items-center gap-4 text-center">
+          <div class="flex gap-2 bg-violet-100 p-1.5 rounded-2xl border-2 border-violet-300">
+            <button type="button" onclick="initTrisGame('ai')" class="px-4 py-1.5 rounded-xl font-black text-sm ${trisMode === 'ai' ? 'bg-violet-600 text-white shadow' : 'text-violet-900'}">🦉 Contro il Gufo</button>
+            <button type="button" onclick="initTrisGame('pvp')" class="px-4 py-1.5 rounded-xl font-black text-sm ${trisMode === 'pvp' ? 'bg-violet-600 text-white shadow' : 'text-violet-900'}">👥 In 2 amici</button>
+          </div>
+
+          <div class="bg-amber-50 border-2 border-amber-300 text-amber-950 px-4 py-1.5 rounded-full font-black text-base">${statusText}</div>
+
+          <div class="grid grid-cols-3 gap-3 w-full">${cellsHTML}</div>
+
+          <button type="button" onclick="initTrisGame(trisMode)" class="btn-3d btn-gold rounded-2xl px-6 py-2.5 font-black text-base">
+            🔄 Nuova partita
+          </button>
+        </div>
+      `;
+    }
+
+    function handleTrisMove(idx) {
+      if (trisWinner || trisBoard[idx]) return;
+      if (trisMode === 'ai' && trisTurn !== '🌟') return;
+      playClickSound();
+      trisBoard[idx] = trisTurn;
+      const res = checkTrisWinner(trisBoard);
+      if (res) {
+        trisWinner = res.winner;
+        trisWinLine = res.line;
+        if (res.winner !== 'draw') {
+          playWinFanfare();
+          launchConfetti(70);
+        }
+        renderTrisGame();
+        return;
+      }
+      trisTurn = trisTurn === '🌟' ? '🦉' : '🌟';
+      renderTrisGame();
+
+      if (trisMode === 'ai' && trisTurn === '🦉') {
+        const t = setTimeout(aiTrisMove, 480);
+        activeTimers.push(t);
+      }
+    }
+
+    // IA morbida e amichevole: sceglie una casella libera con lieve preferenza per il centro
+    function aiTrisMove() {
+      if (trisWinner) return;
+      const empty = trisBoard.map((v, i) => (v === null ? i : -1)).filter((i) => i >= 0);
+      if (empty.length === 0) return;
+      const choice = empty[Math.floor(Math.random() * empty.length)];
+      trisBoard[choice] = '🦉';
+      playClickSound();
+      const res = checkTrisWinner(trisBoard);
+      if (res) {
+        trisWinner = res.winner;
+        trisWinLine = res.line;
+        if (res.winner !== 'draw') {
+          playWinFanfare();
+          launchConfetti(50);
+        }
+      } else {
+        trisTurn = '🌟';
+      }
+      renderTrisGame();
+    }
+
+    /* --- 4. XILOFONO COLORATO (Scala di Do maggiore) --- */
+    const XYLO_NOTES = [
+      { label: 'DO', freq: 261.63, color: '#ef4444', h: 'h-48 sm:h-56' },
+      { label: 'RE', freq: 293.66, color: '#f97316', h: 'h-44 sm:h-52' },
+      { label: 'MI', freq: 329.63, color: '#eab308', h: 'h-40 sm:h-48' },
+      { label: 'FA', freq: 349.23, color: '#22c55e', h: 'h-36 sm:h-44' },
+      { label: 'SOL', freq: 392.00, color: '#06b6d4', h: 'h-32 sm:h-40' },
+      { label: 'LA', freq: 440.00, color: '#3b82f6', h: 'h-28 sm:h-36' },
+      { label: 'SI', freq: 493.88, color: '#8b5cf6', h: 'h-24 sm:h-32' },
+      { label: 'DO+', freq: 523.25, color: '#ec4899', h: 'h-20 sm:h-28' }
+    ];
+
+    function updateXylophoneSoundWarning() {
+      const warn = document.getElementById('xylo-sound-warning');
+      if (warn) {
+        warn.classList.toggle('hidden', soundEnabled);
+      }
+    }
+
+    function initXylophoneGame() {
+      const container = document.getElementById('bonus-game-container');
+      const barsHTML = XYLO_NOTES.map((n, idx) => `
+        <button id="xylo-bar-${idx}" type="button" onpointerdown="playXyloBar(${idx})"
+          class="xylo-bar flex-1 ${n.h} rounded-2xl border-3 border-white/80 text-white font-black text-xs sm:text-sm flex flex-col items-center justify-between py-3 shadow-[0_6px_0_rgba(0,0,0,0.22)]"
+          style="background:${n.color};">
+          <span class="w-3.5 h-3.5 rounded-full bg-white/80"></span>
+          <span>${n.label}</span>
+          <span class="w-3.5 h-3.5 rounded-full bg-white/80"></span>
+        </button>
+      `).join('');
+
+      container.innerHTML = `
+        <div class="w-full max-w-2xl flex flex-col items-center gap-5 text-center">
+          <div id="xylo-sound-warning" class="${soundEnabled ? 'hidden' : ''} bg-rose-100 border-2 border-rose-400 text-rose-900 px-4 py-2 rounded-2xl font-black text-sm">
+            🔇 I suoni sono spenti! Tocca il tasto <b>Suoni OFF</b> in alto per ascoltare lo xilofono.
+          </div>
+
+          <div class="w-full bg-amber-900/15 border-3 border-amber-300 rounded-3xl p-4 sm:p-6 flex items-end justify-center gap-1.5 sm:gap-3 min-h-[240px]">
+            ${barsHTML}
+          </div>
+
+          <button type="button" onclick="playXyloScale()" class="btn-3d btn-gold rounded-2xl px-6 py-2.5 font-black text-base">
+            🎶 Ascolta la scala
+          </button>
+        </div>
+      `;
+    }
+
+    function playXyloBar(idx) {
+      const note = XYLO_NOTES[idx];
+      if (!note) return;
+      playTone(note.freq, 0.45, 'triangle', 0, 0.25);
+      const el = document.getElementById(`xylo-bar-${idx}`);
+      if (el) {
+        el.classList.add('active');
+        const t = setTimeout(() => el.classList.remove('active'), 180);
+        activeTimers.push(t);
+      }
+    }
+
+    function playXyloScale() {
+      clearBonusTimers();
+      XYLO_NOTES.forEach((_, idx) => {
+        const t = setTimeout(() => playXyloBar(idx), idx * 280);
+        activeTimers.push(t);
+      });
+    }
+
+    /* --- 5. LAVAGNA MAGICA (Canvas responsive con DPR + Undo 10 passi) --- */
+    const DRAW_COLORS = ['#1b4332', '#e63946', '#f97316', '#facc15', '#22c55e', '#3b82f6', '#a855f7'];
+    const DRAW_STAMPS = ['⭐', '🎵', '🌸', '🦋', '🌳', '❤️'];
+    let drawColor = DRAW_COLORS[0];
+    let drawSize = 8;
+    let drawTool = 'pen'; // 'pen' | 'eraser' | 'stamp'
+    let drawStamp = '⭐';
+    let drawUndoStack = [];
+    let isDrawing = false;
+    let drawCtx = null;
+    let drawCanvas = null;
+
+    function initCanvasGame() {
+      const container = document.getElementById('bonus-game-container');
+      const colorsHTML = DRAW_COLORS.map((c) => `
+        <button type="button" onclick="setDrawColor('${c}')" data-draw-color="${c}"
+          class="w-8 h-8 sm:w-9 sm:h-9 rounded-full border-3 border-white shadow-md"
+          style="background:${c};"></button>
+      `).join('');
+
+      const stampsHTML = DRAW_STAMPS.map((st) => `
+        <button type="button" onclick="setDrawStamp('${st}')"
+          class="btn-3d w-10 h-10 rounded-xl bg-amber-50 border-2 border-amber-300 text-xl flex items-center justify-center shadow-sm">${st}</button>
+      `).join('');
+
+      container.innerHTML = `
+        <div class="w-full max-w-2xl flex flex-col items-center gap-3">
+          <div class="flex flex-wrap items-center justify-center gap-2">
+            ${colorsHTML}
+            <button type="button" onclick="setDrawTool('eraser')" class="btn-3d px-3 py-1.5 rounded-xl bg-stone-100 border-2 border-stone-300 font-black text-xs sm:text-sm">🧽 Gomma</button>
+          </div>
+
+          <div class="flex flex-wrap items-center justify-center gap-2">
+            <button type="button" onclick="setDrawSize(4)" class="btn-3d px-3 py-1 rounded-xl bg-emerald-50 border-2 border-emerald-300 font-black text-xs">Piccolo</button>
+            <button type="button" onclick="setDrawSize(8)" class="btn-3d px-3 py-1 rounded-xl bg-emerald-100 border-2 border-emerald-400 font-black text-xs">Medio</button>
+            <button type="button" onclick="setDrawSize(16)" class="btn-3d px-3 py-1 rounded-xl bg-emerald-200 border-2 border-emerald-500 font-black text-xs">Grande</button>
+            <div class="flex gap-1 ml-1">${stampsHTML}</div>
+          </div>
+
+          <div class="w-full rounded-2xl border-4 border-amber-300 overflow-hidden shadow-inner bg-white">
+            <canvas id="drawing-canvas" class="w-full h-[280px] sm:h-[340px] block"></canvas>
+          </div>
+
+          <div class="flex flex-wrap items-center justify-center gap-3">
+            <button type="button" onclick="undoCanvas()" class="btn-3d btn-option rounded-2xl px-5 py-2 font-black text-sm">↩️ Annulla</button>
+            <button type="button" onclick="clearCanvas()" class="btn-3d bg-rose-100 border-2 border-rose-300 text-rose-900 rounded-2xl px-5 py-2 font-black text-sm">🗑️ Pulisci tutto</button>
+          </div>
+        </div>
+      `;
+
+      // Inizializza dopo che la schermata è visibile
+      requestAnimationFrame(() => {
+        drawCanvas = document.getElementById('drawing-canvas');
+        if (!drawCanvas) return;
+        const rect = drawCanvas.getBoundingClientRect();
+        const dpr = window.devicePixelRatio || 1;
+        drawCanvas.width = Math.max(1, Math.floor(rect.width * dpr));
+        drawCanvas.height = Math.max(1, Math.floor(rect.height * dpr));
+        drawCtx = drawCanvas.getContext('2d');
+        drawCtx.scale(dpr, dpr);
+        drawCtx.fillStyle = '#ffffff';
+        drawCtx.fillRect(0, 0, rect.width, rect.height);
+        drawCtx.lineCap = 'round';
+        drawCtx.lineJoin = 'round';
+        drawUndoStack = [];
+        saveCanvasState();
+
+        drawCanvas.onpointerdown = onCanvasPointerDown;
+        drawCanvas.onpointermove = onCanvasPointerMove;
+        drawCanvas.onpointerup = onCanvasPointerUp;
+        drawCanvas.onpointerleave = onCanvasPointerUp;
+      });
+    }
+
+    function saveCanvasState() {
+      if (!drawCanvas) return;
+      drawUndoStack.push(drawCanvas.toDataURL());
+      if (drawUndoStack.length > 10) drawUndoStack.shift();
+    }
+
+    function setDrawColor(c) {
+      drawColor = c;
+      drawTool = 'pen';
+      playClickSound();
+    }
+
+    function setDrawTool(t) {
+      drawTool = t;
+      playClickSound();
+    }
+
+    function setDrawSize(s) {
+      drawSize = s;
+      if (drawTool === 'stamp') drawTool = 'pen';
+      playClickSound();
+    }
+
+    function setDrawStamp(st) {
+      drawStamp = st;
+      drawTool = 'stamp';
+      playClickSound();
+    }
+
+    function getCanvasPos(e) {
+      const rect = drawCanvas.getBoundingClientRect();
+      return { x: e.clientX - rect.left, y: e.clientY - rect.top };
+    }
+
+    function onCanvasPointerDown(e) {
+      if (!drawCtx) return;
+      const pos = getCanvasPos(e);
+      if (drawTool === 'stamp') {
+        saveCanvasState();
+        drawCtx.font = `${Math.max(24, drawSize * 4)}px serif`;
+        drawCtx.textAlign = 'center';
+        drawCtx.textBaseline = 'middle';
+        drawCtx.fillText(drawStamp, pos.x, pos.y);
+        playClickSound();
+        return;
+      }
+      saveCanvasState();
+      isDrawing = true;
+      drawCtx.beginPath();
+      drawCtx.moveTo(pos.x, pos.y);
+      drawCtx.strokeStyle = drawTool === 'eraser' ? '#ffffff' : drawColor;
+      drawCtx.lineWidth = drawTool === 'eraser' ? drawSize * 2.5 : drawSize;
+    }
+
+    function onCanvasPointerMove(e) {
+      if (!isDrawing || !drawCtx) return;
+      const pos = getCanvasPos(e);
+      drawCtx.lineTo(pos.x, pos.y);
+      drawCtx.stroke();
+    }
+
+    function onCanvasPointerUp() {
+      isDrawing = false;
+    }
+
+    function undoCanvas() {
+      if (!drawCanvas || !drawCtx || drawUndoStack.length <= 1) return;
+      playClickSound();
+      drawUndoStack.pop();
+      const prev = drawUndoStack[drawUndoStack.length - 1];
+      const img = new Image();
+      img.onload = () => {
+        const rect = drawCanvas.getBoundingClientRect();
+        drawCtx.clearRect(0, 0, rect.width, rect.height);
+        drawCtx.drawImage(img, 0, 0, rect.width, rect.height);
+      };
+      img.src = prev;
+    }
+
+    function clearCanvas() {
+      if (!drawCanvas || !drawCtx) return;
+      playClickSound();
+      saveCanvasState();
+      const rect = drawCanvas.getBoundingClientRect();
+      drawCtx.fillStyle = '#ffffff';
+      drawCtx.fillRect(0, 0, rect.width, rect.height);
+    }
+
+    /* =========================================================================
+       8. INIZIALIZZAZIONE LUCCIOLE E AVVIO
+       ========================================================================= */
+    function createFireflies() {
+      const layer = document.getElementById('fireflies-layer');
+      for (let i = 0; i < 16; i++) {
+        const f = document.createElement('div');
+        f.className = 'firefly';
+        f.style.left = `${Math.random() * 100}%`;
+        f.style.top = `${Math.random() * 100}%`;
+        f.style.animationDelay = `${Math.random() * 6}s`;
+        f.style.animationDuration = `${6 + Math.random() * 6}s`;
+        layer.appendChild(f);
+      }
+    }
+
+    window.addEventListener('load', () => {
+      loadProgress();
+      createFireflies();
+      renderMainMap();
+    });
+
+    window.addEventListener('resize', () => {
+      const canvas = document.getElementById('confetti-canvas');
+      if (canvas) {
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+      }
+    });
+  </script>
+</body>
+</html>
